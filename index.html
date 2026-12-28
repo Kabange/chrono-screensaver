@@ -45,13 +45,27 @@ html,body{height:100%;overflow:hidden;background:#000;color:var(--fg);font-famil
 .bar{height:1.2vmin;border-radius:1vmin;background:rgba(255,255,255,.1);margin-top:1.4vmin;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#fff);width:0}
 #lifemeta{font-size:max(1.7vmin,12px);color:var(--dim);margin-top:1vmin}
-#cal{grid-area:cal;min-height:0}
-#cal h3{font-weight:400;font-size:max(2.4vmin,14px);margin-bottom:1vmin}
-#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.6vmin;text-align:center;font-size:max(2vmin,12px)}
-#grid span{padding:.7vmin 0;border-radius:50%;color:var(--fg)}
-#grid .h{color:var(--dim);font-size:.8em}
-#grid .o{opacity:.3}
-#grid .t{background:var(--accent);color:#000;font-weight:600}
+#places{grid-area:cal;min-height:0;position:relative;overflow:hidden;padding:0!important;display:flex;flex-direction:column;background:#050814!important}
+#pStage{position:relative;flex:1 1 auto;min-height:180px;overflow:hidden;background:#050814}
+#pStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease-in-out;transform:scale(1);will-change:opacity,transform}
+#pStage img.active{opacity:1;animation:pKB 18s ease-in-out forwards}
+@keyframes pKB{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,-1%)}}
+#pGrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,20,.65) 0%,rgba(5,8,20,0) 32%,rgba(5,8,20,.15) 60%,rgba(5,8,20,.88) 100%);pointer-events:none;z-index:2}
+#pTop{position:absolute;top:1.4vmin;left:1.8vmin;right:1.8vmin;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:1vmin;pointer-events:none}
+#pTop .lbl{margin:0;color:rgba(232,240,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.85)}
+#pCount{font-size:max(1.3vmin,10px);color:var(--accent);background:rgba(0,0,0,.5);padding:.35vmin .9vmin;border-radius:99px;border:1px solid rgba(94,200,255,.3);white-space:nowrap}
+#pInfo{position:absolute;left:1.8vmin;right:1.8vmin;bottom:1.6vmin;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+#pTitle{font-size:max(2.6vmin,15px);font-weight:700;color:#fff;line-height:1.2}
+#pMeta{font-size:max(1.5vmin,11px);color:var(--accent);font-weight:600;margin-top:.3vmin;display:flex;align-items:center;gap:.8vmin;flex-wrap:wrap}
+#pDesc{font-size:max(1.4vmin,11px);color:rgba(232,240,255,.88);margin-top:.45vmin;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pLink{color:#ffd166;text-decoration:none;font-size:max(1.3vmin,10px);font-weight:600;pointer-events:auto;border:1px solid rgba(255,209,102,.45);border-radius:99px;padding:.15vmin .8vmin;background:rgba(0,0,0,.35)}
+#pLink:hover{background:#ffd166;color:#000}
+#pCtrls{position:absolute;right:1.4vmin;bottom:1.6vmin;z-index:4;display:flex;gap:.5vmin;opacity:.55;transition:opacity .25s}
+#places:hover #pCtrls{opacity:1}
+#pCtrls button{width:3.4vmin;min-width:26px;height:3.4vmin;min-height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:max(1.5vmin,12px);display:flex;align-items:center;justify-content:center;padding:0}
+#pCtrls button:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+#pProg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);z-index:4}
+#pProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd166)}
 #quote{grid-area:quote;text-align:center}
 #qtext{font-size:max(3.2vmin,16px);font-weight:300;font-style:italic;transition:opacity 1s}
 #qby{margin-top:.8vmin;font-size:max(1.9vmin,12px);color:var(--dim)}
@@ -76,7 +90,7 @@ body.idle{cursor:none}
 #qtext{font-size:max(2.6vmin,14px)!important}#vtext{font-size:max(2vmin,12px)!important}
 #wicon{font-size:7vmin!important}#wtemp{font-size:5.5vmin!important}
 #life .big{font-size:max(2.8vmin,15px)!important}
-#cal{overflow:hidden}
+#places{overflow:hidden}
 #quote{overflow:hidden}
 #links{display:flex;flex-wrap:wrap;justify-content:center;gap:1vmin 2.5vmin;margin-top:1.6vmin;padding-top:1.4vmin;border-top:1px solid rgba(255,255,255,.1)}
 #links a{color:var(--accent);font-size:max(1.7vmin,12px);text-decoration:none;padding:.8vmin 1.6vmin;border:1px solid var(--accent);border-radius:99px;cursor:pointer;transition:.2s}
@@ -109,6 +123,41 @@ body.bgG #logoG,body.bgB #logoG,body.bgU #logoU,body.bgB #logoU{display:block}
 body.ana #analog{display:block}body.ana #time{display:none}
 #analog .tk{stroke:var(--dim);stroke-width:2}#analog .h{stroke:var(--fg);stroke-linecap:round}#analog .s{stroke:var(--accent);stroke-width:2}
 #loc{background:#2a3550!important;color:#fff!important}
+/* New Year Countdown */
+#ny{margin-top:1.4vmin;padding:1.2vmin 1.6vmin;border-radius:1.4vmin;background:rgba(5,10,25,.48);border:1px solid rgba(94,200,255,.22);display:inline-block;max-width:100%}
+#ny .lbl{margin-bottom:.5vmin;font-size:max(1.3vmin,10px)}
+#nytime{font-size:max(2.6vmin,15px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);letter-spacing:.03em}
+#nytime b{color:var(--accent)}
+#ny .bar{height:.6vmin;margin-top:.8vmin;min-width:220px}
+#nymeta{font-size:max(1.35vmin,11px);color:var(--dim);margin-top:.5vmin}
+/* Metrics pill & dashboard */
+#metricsBtn{position:fixed;bottom:1vmin;left:2vmin;z-index:5;background:rgba(5,10,25,.55);border:1px solid rgba(255,255,255,.15);color:var(--dim);border-radius:99px;padding:.45vmin 1.2vmin;font-size:11px;cursor:pointer;opacity:.65;transition:opacity .25s,color .25s,border-color .25s;font-family:inherit}
+#metricsBtn:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+body.idle #metricsBtn{opacity:.25}
+body.idle #metricsBtn:hover{opacity:1}
+#metricsPanel{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:10;padding:2vmin;overflow:auto}
+#metricsPanel.open{display:flex}
+.mp-box{background:#121826;border:1px solid #2a3550;border-radius:16px;padding:22px;width:min(820px,100%);max-height:92vh;overflow-y:auto;color:#e8f0ff;display:grid;gap:14px}
+.mp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mp-head h2{font-weight:600;font-size:20px}
+.mp-note{font-size:12px;color:#8fa3c7}
+.mp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.mp-kpi{background:#0a0f1c;border:1px solid #23304d;border-radius:10px;padding:12px;text-align:center}
+.mp-kpi b{display:block;font-size:22px;color:#5ec8ff;font-variant-numeric:tabular-nums}
+.mp-kpi span{font-size:11px;color:#8fa3c7;text-transform:uppercase;letter-spacing:.08em}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.mp-cat{background:#0a0f1c;border:1px solid #23304d;border-radius:10px;padding:12px}
+.mp-cat h4{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#5ec8ff;margin-bottom:8px}
+.mp-row{display:grid;gap:3px;margin-bottom:7px;font-size:12px}
+.mp-row:last-child{margin-bottom:0}
+.mp-row .top{display:flex;justify-content:space-between;gap:8px}
+.mp-row .top span:last-child{color:#ffd166;font-weight:600;font-variant-numeric:tabular-nums}
+.mp-track{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.mp-track i{display:block;height:100%;background:linear-gradient(90deg,#5ec8ff,#ffd166);border-radius:99px}
+.mp-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mp-btns button{padding:9px 14px;border-radius:8px;border:0;background:#5ec8ff;color:#000;font-weight:600;cursor:pointer;font-size:13px}
+.mp-btns button.s{background:#2a3550;color:#fff}
+.mp-btns button.d{background:#5a2328;color:#ffb4b4}
 </style>
 </head>
 <body>
@@ -119,6 +168,12 @@ body.ana #analog{display:block}body.ana #time{display:none}
     <div id="time">--:--</div>
     <div id="date"></div>
     <div id="julian"></div>
+    <div id="ny">
+      <div class="lbl" id="nylbl">New Year Countdown</div>
+      <div id="nytime">--d --h --m --s</div>
+      <div class="bar"><i id="nybar"></i></div>
+      <div id="nymeta"></div>
+    </div>
   </section>
   <div id="side">
     <section id="weather" class="card">
@@ -135,11 +190,52 @@ body.ana #analog{display:block}body.ana #time{display:none}
     </section>
     <section id="verse" class="card"><div class="lbl">📖 Verse of the Day</div><div id="vtext"></div><div id="vref"></div></section>
   </div>
-  <section id="cal" class="card"><h3 id="calh"></h3><div id="grid"></div></section>
+  <section id="places" class="card">
+    <div id="pStage">
+      <img id="pImgA" alt="">
+      <img id="pImgB" alt="">
+      <div id="pGrad"></div>
+      <div id="pTop">
+        <div class="lbl">🌍 Beautiful &amp; Unique Places</div>
+        <div id="pCount">Loading globe…</div>
+      </div>
+      <div id="pInfo">
+        <div id="pTitle">Discovering the world…</div>
+        <div id="pMeta"><span id="pCountry">All countries</span><a id="pLink" href="https://en.wikipedia.org" target="_blank" rel="noopener">Explore ↗</a></div>
+        <div id="pDesc">Connecting to global archives across every country.</div>
+      </div>
+      <div id="pCtrls">
+        <button type="button" id="pPrev" title="Previous place">‹</button>
+        <button type="button" id="pPlay" title="Pause / Resume">⏸</button>
+        <button type="button" id="pNext" title="Next place">›</button>
+      </div>
+      <div id="pProg"><i id="pBar"></i></div>
+    </div>
+  </section>
   <section id="quote" class="card"><div id="qtext"></div><div id="qby"></div>
     <nav id="links"><a href="https://www.globe-keys.com/" target="_blank" rel="noopener">Unfold — Turn What Lives in Your Mind Into Real Life</a><a href="https://lifechrono.globe-keys.com/" target="_blank" rel="noopener">CHRONOS — Autonomous Lifetime Clock &amp; 3D Anatomy</a><a href="https://livehomebridge.com/" target="_blank" rel="noopener">HomeBridge Live — Real-Time Home Tracker &amp; Connection Hub</a></nav></section>
 </div>
-<div id="hint">Tap/click: settings · F: fullscreen</div>
+<div id="hint">Tap/click: settings · F: fullscreen · M: metrics</div>
+<button type="button" id="metricsBtn" title="View visitor metrics">📊 Metrics · 1</button>
+
+<div id="metricsPanel">
+  <div class="mp-box">
+    <div class="mp-head">
+      <div>
+        <h2>📊 Visitor Metrics by Category</h2>
+        <div class="mp-note">Stored locally in this browser across visits (no cookies, no third-party tracking).</div>
+      </div>
+      <div class="mp-btns">
+        <button type="button" class="s" id="mExportJson">Export JSON</button>
+        <button type="button" class="s" id="mExportCsv">Export CSV</button>
+        <button type="button" class="d" id="mReset">Reset</button>
+        <button type="button" id="mClose">Close</button>
+      </div>
+    </div>
+    <div class="mp-kpis" id="mKpis"></div>
+    <div class="mp-grid" id="mGrid"></div>
+  </div>
+</div>
 
 <div id="panel"><form id="form">
   <h2>⚙ Settings</h2>
@@ -151,17 +247,18 @@ body.ana #analog{display:block}body.ana #time{display:none}
   <label>Clock<select id="f_hour"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
   <label>Verse of the Day (below lifetime countdown)<select id="f_verse"><option value="on">On</option><option value="off">Off</option></select></label>
   <label>Daily quote source<select id="f_qsrc"><option value="both">Bible + General</option><option value="gen">General only</option><option value="bible">Bible only</option></select></label>
+  <label>World places slide speed<select id="f_psec"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="25">25 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
   <label>Clock face<select id="f_face"><option value="digital">Numbers (digital)</option><option value="analog">Circle (analog)</option></select></label>
   <label>Background logos<select id="f_bg"><option value="B">GlobeKeys + U</option><option value="G">GlobeKeys only</option><option value="U">U only</option><option value="">None</option></select></label>
   <label>Theme<select id="f_theme"><option value="">Midnight blue</option><option value="amber">Amber</option><option value="green">Matrix green</option><option value="mono">OLED mono</option></select></label>
   <label>Your own quotes (one per line, optional)<textarea id="f_quotes" rows="3"></textarea></label>
-  <div class="btns"><button type="button" id="loc">📍 Use my location</button><button>Save</button><button type="button" class="s" id="cancel">Close</button><button type="button" class="s" id="fs">Fullscreen</button></div>
+  <div class="btns"><button type="button" id="loc">📍 Use my location</button><button type="button" class="s" id="openMetrics">📊 Metrics</button><button>Save</button><button type="button" class="s" id="cancel">Close</button><button type="button" class="s" id="fs">Fullscreen</button></div>
 </form></div>
 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const DEF={verse:"on",qsrc:"both",face:"digital",bg:"B",name:"",birth:"",life:80,city:"",units:"f",hour:"12",theme:"",quotes:""};
+const DEF={verse:"on",qsrc:"both",face:"digital",bg:"B",psec:"15",name:"",birth:"",life:80,city:"",units:"f",hour:"12",theme:"",quotes:""};
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem("cs")||"{}"));
 const pad=n=>String(n).padStart(2,"0");
 
@@ -186,7 +283,35 @@ function tick(){
   const j=julian(d);
   $("julian").textContent=`Julian day ${j.doy}/${j.total} · ${j.yd} · JD ${j.jd.toFixed(5)}`;
   life(d);
-  if(d.getDate()!==tick.day){tick.day=d.getDate();calendar(d);quote(d)}
+  newYear(d);
+  if(d.getDate()!==tick.day){tick.day=d.getDate();quote(d)}
+}
+
+/* ---------- Real-time New Year Countdown ---------- */
+function newYear(now){
+  const y=now.getFullYear();
+  const isNewYearDay=(now.getMonth()===0 && now.getDate()===1);
+  const start=new Date(y,0,1,0,0,0,0);
+  const target=new Date(y+1,0,1,0,0,0,0);
+  const total=target-start;
+  const elapsed=now-start;
+  const pct=Math.min(100,Math.max(0,(elapsed/total)*100));
+  $("nylbl").textContent=`🎆 New Year ${y+1} Countdown`;
+  if(isNewYearDay){
+    $("nytime").innerHTML=`<b>Happy New Year ${y}!</b> 🎉`;
+    $("nybar").style.width="100%";
+    $("nymeta").textContent=`Day 1 of ${y} · Counting down to ${y+1}`;
+    return;
+  }
+  const ms=Math.max(0,target-now);
+  const s=Math.floor(ms/1000);
+  const days=Math.floor(s/86400);
+  const hrs=Math.floor((s%86400)/3600);
+  const mins=Math.floor((s%3600)/60);
+  const secs=s%60;
+  $("nytime").innerHTML=`<b>${days}</b>d <b>${pad(hrs)}</b>h <b>${pad(mins)}</b>m <b>${pad(secs)}</b>s`;
+  $("nybar").style.width=pct.toFixed(4)+"%";
+  $("nymeta").textContent=`${pct.toFixed(4)}% of ${y} complete`;
 }
 
 /* ---------- Lifetime countdown ---------- */
@@ -207,18 +332,165 @@ function life(now){
   $("lifemeta").textContent=`${(done*100).toFixed(2)}% lived · age ${age.toFixed(2)} · ≈${Math.floor(days/7).toLocaleString()} weeks remain`;
 }
 
-/* ---------- Calendar ---------- */
-function calendar(d){
-  const y=d.getFullYear(),m=d.getMonth();
-  $("calh").textContent=d.toLocaleDateString(undefined,{month:"long",year:"numeric"});
-  let html="";
-  ["S","M","T","W","T","F","S"].forEach(x=>html+=`<span class="h">${x}</span>`);
-  const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
-  for(let i=first-1;i>=0;i--)html+=`<span class="o">${prev-i}</span>`;
-  for(let i=1;i<=dim;i++)html+=`<span class="${i===d.getDate()?"t":""}">${i}</span>`;
-  const used=first+dim;for(let i=1;i<=(7-used%7)%7;i++)html+=`<span class="o">${i}</span>`;
-  $("grid").innerHTML=html;
+/* ---------- World Beautiful & Unique Places (All Countries + Wikipedia/Commons) ---------- */
+const SEED_PLACES=[
+  ["Santorini","Greece","Europe","Iconic whitewashed cliffside villages overlooking the caldera of the Aegean Sea."],
+  ["Machu Picchu","Peru","Americas","15th-century Inca citadel perched high in the misty Andes Mountains."],
+  ["Petra","Jordan","Asia","Ancient rose-red rock-cut city carved into dramatic sandstone cliffs."],
+  ["Bora Bora","French Polynesia","Oceania","Emerald lagoon surrounded by coral reefs and Mount Otemanu."],
+  ["Salar de Uyuni","Bolivia","Americas","The world's largest salt flat, transforming into a giant sky mirror after rain."],
+  ["Angkor Wat","Cambodia","Asia","Monumental ancient temple complex surrounded by lush tropical jungle."],
+  ["Cappadocia","Turkey","Asia","Surreal volcanic fairy chimneys and sunrise hot-air balloons."],
+  ["Banff National Park","Canada","Americas","Glacial turquoise lakes beneath dramatic snow-dusted Rocky Mountain peaks."],
+  ["Mount Fuji","Japan","Asia","Perfectly symmetrical sacred stratovolcano rising above lakes and cherry blossoms."],
+  ["Victoria Falls","Zambia & Zimbabwe","Africa","The 'Smoke That Thunders' — one of the largest waterfalls on Earth."],
+  ["Ha Long Bay","Vietnam","Asia","Thousands of emerald limestone karst islands rising from tranquil waters."],
+  ["Serengeti National Park","Tanzania","Africa","Endless golden savannahs home to the Great Migration."],
+  ["Milford Sound","New Zealand","Oceania","Towering sheer fiords, cascading waterfalls, and reflective mirror waters."],
+  ["Taj Mahal","India","Asia","White marble masterpiece built as an eternal monument of love."],
+  ["Grand Canyon","United States","Americas","Vast layered red-rock gorge carved by the Colorado River."],
+  ["Zhangjiajie National Forest Park","China","Asia","Towering sandstone pillars shrouded in drifting mountain mist."],
+  ["Pyramids of Giza","Egypt","Africa","Timeless ancient wonders standing at the edge of the Sahara desert."],
+  ["Iguazu Falls","Argentina & Brazil","Americas","A breathtaking semicircle of 275 thunderous subtropical waterfalls."],
+  ["Northern Lights (Tromsø)","Norway","Europe","Shimmering emerald auroras dancing above Arctic fjords."],
+  ["Great Barrier Reef","Australia","Oceania","World's largest coral reef system visible from outer space."],
+  ["Table Mountain","South Africa","Africa","Flat-topped peak overlooking Cape Town and two oceans."],
+  ["Amalfi Coast","Italy","Europe","Pastel hillside towns clinging to dramatic Mediterranean sea cliffs."],
+  ["Bagan","Myanmar","Asia","Thousands of ancient Buddhist stupas scattered across a golden plain."],
+  ["Plitvice Lakes National Park","Croatia","Europe","Cascading terraced turquoise lakes connected by lush forest waterfalls."],
+  ["Lençóis Maranhenses National Park","Brazil","Americas","Sweeping white sand dunes filled with crystal-clear rainwater lagoons."],
+  ["Reynisfjara","Iceland","Europe","Volcanic black-sand beach framed by geometric basalt sea columns."],
+  ["Chefchaouen","Morocco","Africa","Enchanting mountain town washed in glowing shades of blue."],
+  ["Lauterbrunnen","Switzerland","Europe","Alpine valley of 72 waterfalls framed by snow-capped granite cliffs."],
+  ["Torres del Paine National Park","Chile","Americas","Jagged Patagonian granite spires above electric-blue glacial lakes."],
+  ["Galápagos Islands","Ecuador","Americas","Volcanic archipelago home to rare wildlife found nowhere else on Earth."]
+];
+let pQueue=[],pHist=[],pIdx=-1,pCountries=[],pActiveA=true,pTimer=null,pProgStart=0,pPaused=false,pBusy=false;
+const pCache={};
+function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+async function loadAllCountries(){
+  try{
+    const res=await fetch("https://restcountries.com/v3.1/all?fields=name,region,subregion,flag,capital,cca2");
+    if(!res.ok)throw new Error("countries api");
+    const data=await res.json();
+    pCountries=shuffle(data.filter(c=>c.name&&c.name.common));
+    $("pCount").textContent=`${pCountries.length} countries connected`;
+    track("places","Globe Index Loaded ("+pCountries.length+" countries)");
+  }catch(e){
+    $("pCount").textContent=`${SEED_PLACES.length}+ wonders`;
+  }
 }
+async function wikiSummary(title){
+  const k="w:"+title;if(pCache[k])return pCache[k];
+  try{
+    const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
+    if(!r.ok)return null;
+    const j=await r.json();
+    const img=(j.originalimage&&j.originalimage.source)||(j.thumbnail&&j.thumbnail.source);
+    if(!img||/\.svg(\?|$)/i.test(img))return null;
+    const out={title:j.title||title,img,desc:j.extract||"",url:(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||("https://en.wikipedia.org/wiki/"+encodeURIComponent(title))};
+    pCache[k]=out;return out;
+  }catch(e){return null}
+}
+async function commonsPhoto(query){
+  try{
+    const u="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch="+encodeURIComponent(query+" landscape OR landmark filetype:bitmap")+"&prop=imageinfo&iiprop=url|size&iiurlwidth=1280&format=json&origin=*";
+    const r=await fetch(u);if(!r.ok)return null;
+    const j=await r.json();if(!j.query||!j.query.pages)return null;
+    const pages=Object.values(j.query.pages).filter(p=>p.imageinfo&&p.imageinfo[0]&&p.imageinfo[0].width>600);
+    if(!pages.length)return null;
+    const pick=pages[Math.floor(Math.random()*pages.length)].imageinfo[0];
+    return pick.thumburl||pick.url;
+  }catch(e){return null}
+}
+async function fetchPlaceForCountry(c){
+  const cname=c.name.common;
+  const flag=c.flag||"🌍";
+  const region=c.subregion||c.region||"World";
+  const tries=[
+    `Tourism in ${cname}`,
+    c.capital&&c.capital[0]?c.capital[0]:null,
+    cname
+  ].filter(Boolean);
+  for(const t of tries){
+    const w=await wikiSummary(t);
+    if(w)return {title:t===cname?cname:`${w.title}`,country:cname,region,flag,desc:w.desc,img:w.img,url:w.url};
+  }
+  const cImg=await commonsPhoto(cname);
+  if(cImg)return {title:c.capital&&c.capital[0]?`${c.capital[0]}, ${cname}`:cname,country:cname,region,flag,desc:`Scenic landmark from ${cname} (${region}).`,img:cImg,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(cname)};
+  return null;
+}
+async function fetchNextPlace(){
+  // Alternate between curated world wonders and random countries from all ~250 countries
+  const useCountry=pCountries.length>0 && (pQueue.length===0 || Math.random()<0.55);
+  if(useCountry){
+    for(let attempt=0;attempt<4;attempt++){
+      const c=pCountries.shift();if(!c)break;
+      pCountries.push(c); // cycle forever through every country
+      const item=await fetchPlaceForCountry(c);
+      if(item)return item;
+    }
+  }
+  if(!pQueue.length)pQueue=shuffle(SEED_PLACES);
+  for(let attempt=0;attempt<5;attempt++){
+    const s=pQueue.shift();if(!s)break;
+    const w=await wikiSummary(s[0]);
+    if(w)return {title:s[0],country:s[1],region:s[2],flag:"🌍",desc:s[3]||w.desc,img:w.img,url:w.url};
+    const img=await commonsPhoto(s[0]+" "+s[1]);
+    if(img)return {title:s[0],country:s[1],region:s[2],flag:"🌍",desc:s[3],img,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(s[0])};
+  }
+  return null;
+}
+function showPlace(item){
+  if(!item||!item.img)return;
+  const imgIn=$(pActiveA?"pImgA":"pImgB");
+  const imgOut=$(pActiveA?"pImgB":"pImgA");
+  const pre=new Image();
+  pre.onload=()=>{
+    imgIn.src=item.img;
+    imgIn.alt=item.title;
+    imgIn.classList.remove("active");
+    void imgIn.offsetWidth; // restart Ken Burns zoom smoothly
+    imgIn.classList.add("active");
+    imgOut.classList.remove("active");
+    pActiveA=!pActiveA;
+    $("pTitle").textContent=item.title;
+    $("pCountry").textContent=`${item.flag||"🌍"} ${item.country} · ${item.region}`;
+    $("pDesc").textContent=item.desc;
+    $("pLink").href=item.url||"https://en.wikipedia.org";
+    if(pCountries.length)$("pCount").textContent=`${pCountries.length} countries · #${pHist.length}`;
+    track("places",item.region||"World");
+    pProgStart=Date.now();
+  };
+  pre.onerror=()=>{if(!pPaused)setTimeout(()=>nextPlace(true),1200)};
+  pre.src=item.img;
+}
+async function nextPlace(auto){
+  if(pBusy)return;
+  pBusy=true;
+  if(pIdx<pHist.length-1){pIdx++;showPlace(pHist[pIdx]);pBusy=false;return}
+  const item=await fetchNextPlace();
+  if(item){pHist.push(item);pIdx=pHist.length-1;if(pHist.length>40){pHist.shift();pIdx--}showPlace(item)}
+  pBusy=false;
+  if(!auto)pProgStart=Date.now();
+}
+function prevPlace(){
+  if(pIdx>0){pIdx--;showPlace(pHist[pIdx]);pProgStart=Date.now()}
+}
+function startPlaceLoop(){
+  if(pTimer)clearInterval(pTimer);
+  pProgStart=Date.now();
+  pTimer=setInterval(()=>{
+    if(pPaused)return;
+    const dur=Math.max(5,Number(S.psec)||15)*1000;
+    const pct=Math.min(100,((Date.now()-pProgStart)/dur)*100);
+    $("pBar").style.width=pct+"%";
+    if(pct>=100){pProgStart=Date.now();nextPlace(true)}
+  },250);
+}
+$("pNext").onclick=e=>{e.stopPropagation();track("interactions","Next World Place");nextPlace(false)};
+$("pPrev").onclick=e=>{e.stopPropagation();track("interactions","Previous World Place");prevPlace()};
+$("pPlay").onclick=e=>{e.stopPropagation();pPaused=!pPaused;$("pPlay").textContent=pPaused?"▶":"⏸";if(!pPaused)pProgStart=Date.now();track("interactions",pPaused?"Paused World Places":"Resumed World Places")};
 
 /* ---------- Personalized daily quote ---------- */
 const Q=[["The best way out is always through.","Robert Frost"],["What we think, we become.","Buddha"],["Well done is better than well said.","Benjamin Franklin"],["The only way to do great work is to love what you do.","Steve Jobs"],["Whether you think you can or can't, you're right.","Henry Ford"],["Do what you can, with what you have, where you are.","Theodore Roosevelt"],["Act as if what you do makes a difference. It does.","William James"],["It always seems impossible until it's done.","Nelson Mandela"],["You miss 100% of the shots you don't take.","Wayne Gretzky"],["Simplicity is the ultimate sophistication.","Leonardo da Vinci"],["The journey of a thousand miles begins with one step.","Lao Tzu"],["Dwell on the beauty of life.","Marcus Aurelius"],["Fall seven times, stand up eight.","Japanese proverb"],["Energy and persistence conquer all things.","Benjamin Franklin"],["Make each day your masterpiece.","John Wooden"],["Time you enjoy wasting is not wasted time.","Marthe Troly-Curtin"],["Courage is grace under pressure.","Ernest Hemingway"],["Turn your wounds into wisdom.","Oprah Winfrey"],["In the middle of difficulty lies opportunity.","Albert Einstein"],["Small deeds done are better than great deeds planned.","Peter Marshall"]];
@@ -244,16 +516,16 @@ function locate(){
   return new Promise(async(res,rej)=>{
     if(S.city){
       try{const r=await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(S.city))).json();
-        const g=r.results[0];return res({lat:g.latitude,lon:g.longitude,name:g.name+(g.admin1?", "+g.admin1:"")})}catch(e){return rej(e)}
+        const g=r.results[0];track("weatherSource","Manual City");return res({lat:g.latitude,lon:g.longitude,name:g.name+(g.admin1?", "+g.admin1:"")})}catch(e){track("weatherSource","Unavailable");return rej(e)}
     }
-    if(!navigator.geolocation)return rej("no geo");
+    if(!navigator.geolocation){track("weatherSource","Unavailable");return rej("no geo");}
     navigator.geolocation.getCurrentPosition(async p=>{
       const o={lat:p.coords.latitude,lon:p.coords.longitude,name:"Current location"};
       try{const g=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${o.lat}&longitude=${o.lon}&localityLanguage=en`)).json();if(g.city||g.locality)o.name=(g.city||g.locality)+(g.principalSubdivision?", "+g.principalSubdivision:"")}catch(e){}
-      localStorage.setItem("csloc",JSON.stringify(o));res(o)},
+      localStorage.setItem("csloc",JSON.stringify(o));track("weatherSource","GPS / Browser Location");res(o)},
       async err=>{ // fall back to approximate IP location, then last known
-        try{const g=await(await fetch("https://ipapi.co/json/")).json();if(g.latitude)return res({lat:g.latitude,lon:g.longitude,name:g.city+" (approx.)"})}catch(e){}
-        const c=localStorage.getItem("csloc");c?res(JSON.parse(c)):rej(err)},{timeout:15000,maximumAge:600000,enableHighAccuracy:false});
+        try{const g=await(await fetch("https://ipapi.co/json/")).json();if(g.latitude){track("weatherSource","IP Approx. Fallback");return res({lat:g.latitude,lon:g.longitude,name:g.city+" (approx.)"})}}catch(e){}
+        const c=localStorage.getItem("csloc");if(c){track("weatherSource","Cached Location");res(JSON.parse(c))}else{track("weatherSource","Unavailable");rej(err)}},{timeout:15000,maximumAge:600000,enableHighAccuracy:false});
   });
 }
 async function weather(){
@@ -268,28 +540,177 @@ async function weather(){
   }catch(e){$("wdesc").textContent="Weather unavailable — set a city in ⚙";$("wicon").textContent="📡"}
 }
 
+/* ---------- Visitor Metrics per Category ---------- */
+const MKEY="cs_metrics_v1";
+const MCATS={
+  visits:"Visits & Sessions",
+  platform:"Device & Platform",
+  viewport:"Screen & Orientation",
+  clockMode:"Clock Format & Face",
+  theme:"Theme Preference",
+  logos:"Background Logos",
+  quotes:"Quotes & Verse Settings",
+  weatherSource:"Weather & Location",
+  lifetime:"Lifetime Countdown",
+  places:"World Places & Regions",
+  links:"External Link Clicks",
+  interactions:"UI Interactions"
+};
+const MDEF=()=>({
+  firstVisit:new Date().toISOString(),
+  lastVisit:new Date().toISOString(),
+  totalSeconds:0,
+  totalVisits:0,
+  totalLinkClicks:0,
+  categories:{
+    visits:{},platform:{},viewport:{},clockMode:{},theme:{},logos:{},quotes:{},weatherSource:{},lifetime:{},places:{},links:{},interactions:{}
+  }
+});
+let M;
+try{M=Object.assign(MDEF(),JSON.parse(localStorage.getItem(MKEY)||"{}"));if(!M.categories)M.categories=MDEF().categories;Object.keys(MCATS).forEach(k=>{if(!M.categories[k])M.categories[k]={}})}catch(e){M=MDEF()}
+const sessionStart=Date.now();
+function saveM(){localStorage.setItem(MKEY,JSON.stringify(M));const b=$("metricsBtn");if(b)b.textContent=`📊 Metrics · ${M.totalVisits}`}
+function track(cat,label,inc=1){
+  if(!M.categories[cat])M.categories[cat]={};
+  M.categories[cat][label]=(M.categories[cat][label]||0)+inc;
+  saveM();
+}
+function detectPlatform(){
+  const ua=navigator.userAgent||"";
+  if(/iPad|Macintosh/.test(ua)&&"ontouchend"in document)return "iPad / iPadOS";
+  if(/iPhone|iPod/.test(ua))return "iPhone / iOS";
+  if(/Android/.test(ua))return /Mobile/.test(ua)?"Android Phone":"Android Tablet";
+  if(/Windows/.test(ua))return "Windows PC";
+  if(/Macintosh|Mac OS X/.test(ua))return "macOS";
+  if(/Linux/.test(ua))return "Linux";
+  return "Other";
+}
+function detectViewport(){
+  const w=innerWidth,h=innerHeight,o=w>=h?"Landscape":"Portrait";
+  const sz=w<640?"Small (<640px)":w<1200?"Medium (640-1199px)":w<1920?"Desktop (1200-1919px)":"Large (1920px+)";
+  return `${o} · ${sz}`;
+}
+function fmtDur(sec){
+  sec=Math.max(0,Math.floor(sec));
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  return h?`${h}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`;
+}
+function recordSession(){
+  const now=new Date().toISOString();
+  const isNew=M.totalVisits===0;
+  M.totalVisits+=1;
+  M.lastVisit=now;
+  track("visits",isNew?"First-Time Visit":"Returning Visit");
+  track("platform",detectPlatform());
+  track("viewport",detectViewport());
+  trackConfigMetrics();
+}
+function trackConfigMetrics(){
+  const themeNames={"":"Midnight Blue",amber:"Amber",green:"Matrix Green",mono:"OLED Mono"};
+  const bgNames={B:"GlobeKeys + U",G:"GlobeKeys only",U:"U only","":"None"};
+  const qNames={both:"Bible + General",gen:"General only",bible:"Bible only"};
+  track("clockMode",`${S.face==="analog"?"Circle (Analog)":"Numbers (Digital)"} · ${S.hour}h`);
+  track("theme",themeNames[S.theme]||S.theme||"Midnight Blue");
+  track("logos",bgNames[S.bg]||"None");
+  track("quotes",`${qNames[S.qsrc]||"Bible + General"} · Verse ${S.verse==="on"?"On":"Off"}`);
+  track("lifetime",S.birth?"Birth Date Configured":"Not Configured");
+}
+function renderMetrics(){
+  const liveSec=Math.floor((Date.now()-sessionStart)/1000);
+  const kpis=$("mKpis");
+  kpis.innerHTML=[
+    ["Total Visits",M.totalVisits.toLocaleString()],
+    ["This Session",fmtDur(liveSec)],
+    ["Total Time",fmtDur(M.totalSeconds+liveSec)],
+    ["Link Clicks",(M.totalLinkClicks||0).toLocaleString()],
+    ["Categories",Object.keys(MCATS).length]
+  ].map(([l,v])=>`<div class="mp-kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+  const grid=$("mGrid");
+  grid.innerHTML=Object.entries(MCATS).map(([k,title])=>{
+    const data=M.categories[k]||{};
+    const entries=Object.entries(data).sort((a,b)=>b[1]-a[1]);
+    const total=entries.reduce((a,b)=>a+b[1],0)||1;
+    const rows=entries.length?entries.map(([name,cnt])=>{
+      const pct=Math.round((cnt/total)*100);
+      return `<div class="mp-row"><div class="top"><span>${name}</span><span>${cnt} (${pct}%)</span></div><div class="mp-track"><i style="width:${pct}%"></i></div></div>`;
+    }).join(""):`<div class="mp-note">No events recorded yet</div>`;
+    return `<div class="mp-cat"><h4>${title}</h4>${rows}</div>`;
+  }).join("");
+}
+function openMetrics(){track("interactions","Opened Metrics Dashboard");renderMetrics();$("metricsPanel").classList.add("open")}
+function closeMetrics(){$("metricsPanel").classList.remove("open")}
+function downloadFile(name,content,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("metricsBtn").onclick=openMetrics;
+$("openMetrics").onclick=()=>{close_();openMetrics()};
+$("mClose").onclick=closeMetrics;
+$("metricsPanel").addEventListener("click",e=>{if(e.target===$("metricsPanel"))closeMetrics()});
+$("mExportJson").onclick=()=>{track("interactions","Exported Metrics JSON");downloadFile("chrono-metrics.json",JSON.stringify(M,null,2),"application/json");renderMetrics()};
+$("mExportCsv").onclick=()=>{
+  track("interactions","Exported Metrics CSV");
+  const lines=["Category,Metric,Count"];
+  Object.entries(MCATS).forEach(([k,title])=>{
+    Object.entries(M.categories[k]||{}).forEach(([name,cnt])=>{
+      lines.push(`"${title}","${String(name).replace(/"/g,'""')}",${cnt}`);
+    });
+  });
+  downloadFile("chrono-metrics.csv",lines.join("\n"),"text/csv");renderMetrics();
+};
+$("mReset").onclick=()=>{
+  if(confirm("Reset all locally recorded visitor metrics?")){
+    M=MDEF();saveM();renderMetrics();
+  }
+};
+// Flush active session time periodically and on hide/unload
+let lastFlush=Date.now();
+function flushTime(){
+  const now=Date.now(),diff=Math.floor((now-lastFlush)/1000);
+  if(diff>0){M.totalSeconds+=diff;lastFlush=now;saveM()}
+}
+setInterval(()=>{flushTime();if($("metricsPanel").classList.contains("open"))renderMetrics()},5000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushTime();else lastFlush=Date.now()});
+addEventListener("pagehide",flushTime);
+// Track external link clicks
+document.querySelectorAll("#links a").forEach(a=>{
+  a.addEventListener("click",()=>{
+    const label=a.textContent.split("—")[0].trim()||a.href;
+    M.totalLinkClicks=(M.totalLinkClicks||0)+1;
+    track("links",label);
+  });
+});
+
 /* ---------- Interaction, burn-in drift, wake lock ---------- */
 let wl=null;
 async function wake(){try{wl=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
-function fs(){const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():(e.requestFullscreen||e.webkitRequestFullscreen).call(e)).catch?.(()=>{})}
+function fs(){track("interactions","Toggled Fullscreen");const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():(e.requestFullscreen||e.webkitRequestFullscreen).call(e)).catch?.(()=>{})}
 setInterval(()=>{ // slow drift protects OLED/LCD from burn-in
   const a=()=>Math.round((Math.random()-.5)*2.4*10)/10;
   $("stage").style.transform=`translate(${a()}vmin,${a()}vmin)`},60000);
 let idle;function wakeUI(){document.body.classList.remove("idle");$("hint").style.opacity=.5;clearTimeout(idle);idle=setTimeout(()=>{document.body.classList.add("idle");$("hint").style.opacity=0},4000)}
 ["mousemove","touchstart","keydown"].forEach(e=>addEventListener(e,wakeUI,{passive:true}));
-function open_(){fill();$("panel").classList.add("open")}
+function open_(){track("interactions","Opened Settings");fill();$("panel").classList.add("open")}
 function close_(){$("panel").classList.remove("open")}
-$("stage").addEventListener("click",e=>{if(!e.target.closest("a"))open_()});
+$("stage").addEventListener("click",e=>{if(!e.target.closest("a,#metricsBtn,#pCtrls"))open_()});
 $("cancel").onclick=close_;$("fs").onclick=()=>{close_();fs()};
-addEventListener("keydown",e=>{if(e.key==="f"&&!$("panel").classList.contains("open"))fs();if(e.key==="Escape")close_()});
-const K=["verse","qsrc","face","bg","name","birth","life","city","units","hour","theme","quotes"];
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"){close_();closeMetrics();return}
+  if($("panel").classList.contains("open")||$("metricsPanel").classList.contains("open"))return;
+  if(e.key==="f")fs();
+  if(e.key==="m"||e.key==="M")openMetrics();
+});
+const K=["verse","qsrc","face","bg","psec","name","birth","life","city","units","hour","theme","quotes"];
 function fill(){K.forEach(k=>$("f_"+k).value=S[k])}
-$("form").onsubmit=e=>{e.preventDefault();K.forEach(k=>S[k]=$("f_"+k).value);localStorage.setItem("cs",JSON.stringify(S));apply();close_()};
-$("loc").onclick=()=>{S.city="";$("f_city").value="";$("wdesc").textContent="Requesting location…";weather()};
+$("form").onsubmit=e=>{e.preventDefault();K.forEach(k=>S[k]=$("f_"+k).value);localStorage.setItem("cs",JSON.stringify(S));track("interactions","Saved Settings");trackConfigMetrics();apply();close_()};
+$("loc").onclick=()=>{track("interactions","Clicked Use My Location");S.city="";$("f_city").value="";$("wdesc").textContent="Requesting location…";weather()};
 function apply(){document.body.className=[S.theme,S.verse==="on"?"vs":"",S.face==="analog"?"ana":"",S.bg?"bg"+S.bg:""].join(" ");tick.day=null;tick();weather()}
 (function(){const t=$("ticks");let h="";for(let i=0;i<60;i++){const l=i%5?3:9;h+=`<line class="tk" y1="-90" y2="${-90+l}" transform="rotate(${i*6})"/>`}t.innerHTML=h})();
+recordSession();
 apply();wake();wakeUI();
+loadAllCountries();nextPlace(true);startPlaceLoop();
 setInterval(tick,1000);setInterval(weather,15*60000);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
