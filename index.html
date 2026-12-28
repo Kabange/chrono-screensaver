@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org https://*.wikimedia.org https://*.wikipedia.org; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.bigdatacloud.net https://ipapi.co https://restcountries.com https://en.wikipedia.org https://commons.wikimedia.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), payment=(), usb=(), geolocation=(self)">
+<meta name="copyright" content="Copyright GlobeKeys. All rights reserved. Unauthorized copying or duplication prohibited.">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -12,637 +16,534 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chrono">
 <title>Chrono Screensaver</title>
-<style>
-:root{--fg:#e8f0ff;--dim:#8fa3c7;--accent:#5ec8ff;--bg1:#05070f;--bg2:#101a38}
-body.amber{--fg:#ffe9c7;--dim:#c79a5c;--accent:#ffb347;--bg1:#0a0604;--bg2:#2a1608}
-body.green{--fg:#d9ffe6;--dim:#6fb88a;--accent:#4dff9a;--bg1:#030a06;--bg2:#0b2a18}
-body.mono{--fg:#fff;--dim:#888;--accent:#fff;--bg1:#000;--bg2:#000}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:#000;color:var(--fg);font-family:"Segoe UI",system-ui,Roboto,sans-serif;user-select:none}
-#bg{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,var(--bg2),var(--bg1) 70%);background-size:140% 140%;animation:bg 60s ease-in-out infinite alternate}
-@keyframes bg{to{background-position:100% 100%}}
-#stage{position:fixed;inset:0;padding:3vmin;display:grid;gap:2.5vmin;
- grid-template-columns:1.4fr 1fr;grid-template-rows:auto 1fr auto;
- grid-template-areas:"clock side" "cal side" "quote quote";transition:transform 3s ease}
-@media (max-aspect-ratio:1/1){#stage{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;grid-template-areas:"clock" "side" "cal" "quote";overflow-y:auto}}
-.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:2.2vmin;padding:2.4vmin;backdrop-filter:blur(6px)}
-.lbl{font-size:max(1.5vmin,11px);letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-bottom:1vmin}
-#clock{grid-area:clock;background:none;border:0}
-#time{font-size:min(17vmin,22vw);font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#time small{font-size:.3em;color:var(--accent);margin-left:.2em}
-#date{font-size:max(3vmin,15px);color:var(--dim);margin-top:1vmin}
-#julian{margin-top:1.4vmin;font-size:max(2.4vmin,13px);color:var(--accent);font-variant-numeric:tabular-nums}
-#side{grid-area:side;display:flex;flex-direction:column;gap:2.5vmin;min-height:0}
-#weather .row{display:flex;align-items:center;gap:2vmin}
-#wicon{font-size:9vmin;line-height:1}
-#wtemp{font-size:7vmin;font-weight:300}
-#wdesc{font-size:max(2.2vmin,13px);color:var(--dim)}
-#wmeta{font-size:max(1.8vmin,12px);color:var(--dim);margin-top:1vmin}
-#forecast{display:flex;gap:1.5vmin;margin-top:1.5vmin;font-size:max(1.8vmin,12px);text-align:center}
-#forecast div{flex:1;padding:1vmin;border-radius:1vmin;background:rgba(255,255,255,.04)}
-#life .big{font-size:max(3.4vmin,17px);font-variant-numeric:tabular-nums;font-weight:300;color:var(--fg);line-height:1.35}
-#life .big b{color:var(--accent);font-weight:500}
-.bar{height:1.2vmin;border-radius:1vmin;background:rgba(255,255,255,.1);margin-top:1.4vmin;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#fff);width:0}
-#lifemeta{font-size:max(1.7vmin,12px);color:var(--dim);margin-top:1vmin}
-#places{grid-area:cal;min-height:0;position:relative;overflow:hidden;padding:0!important;display:flex;flex-direction:column;background:#050814!important}
-#pStage{position:relative;flex:1 1 auto;min-height:180px;overflow:hidden;background:#050814}
-#pStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease-in-out;transform:scale(1);will-change:opacity,transform}
-#pStage img.active{opacity:1;animation:pKB 18s ease-in-out forwards}
-@keyframes pKB{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,-1%)}}
-#pGrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,20,.65) 0%,rgba(5,8,20,0) 32%,rgba(5,8,20,.15) 60%,rgba(5,8,20,.88) 100%);pointer-events:none;z-index:2}
-#pTop{position:absolute;top:1.4vmin;left:1.8vmin;right:1.8vmin;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:1vmin;pointer-events:none}
-#pTop .lbl{margin:0;color:rgba(232,240,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.85)}
-#pCount{font-size:max(1.3vmin,10px);color:var(--accent);background:rgba(0,0,0,.5);padding:.35vmin .9vmin;border-radius:99px;border:1px solid rgba(94,200,255,.3);white-space:nowrap}
-#pInfo{position:absolute;left:1.8vmin;right:1.8vmin;bottom:1.6vmin;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.9)}
-#pTitle{font-size:max(2.6vmin,15px);font-weight:700;color:#fff;line-height:1.2}
-#pMeta{font-size:max(1.5vmin,11px);color:var(--accent);font-weight:600;margin-top:.3vmin;display:flex;align-items:center;gap:.8vmin;flex-wrap:wrap}
-#pDesc{font-size:max(1.4vmin,11px);color:rgba(232,240,255,.88);margin-top:.45vmin;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#pLink{color:#ffd166;text-decoration:none;font-size:max(1.3vmin,10px);font-weight:600;pointer-events:auto;border:1px solid rgba(255,209,102,.45);border-radius:99px;padding:.15vmin .8vmin;background:rgba(0,0,0,.35)}
-#pLink:hover{background:#ffd166;color:#000}
-#pCtrls{position:absolute;right:1.4vmin;bottom:1.6vmin;z-index:4;display:flex;gap:.5vmin;opacity:.55;transition:opacity .25s}
-#places:hover #pCtrls{opacity:1}
-#pCtrls button{width:3.4vmin;min-width:26px;height:3.4vmin;min-height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:max(1.5vmin,12px);display:flex;align-items:center;justify-content:center;padding:0}
-#pCtrls button:hover{background:var(--accent);color:#000;border-color:var(--accent)}
-#pProg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);z-index:4}
-#pProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd166)}
-#quote{grid-area:quote;text-align:center}
-#qtext{font-size:max(3.2vmin,16px);font-weight:300;font-style:italic;transition:opacity 1s}
-#qby{margin-top:.8vmin;font-size:max(1.9vmin,12px);color:var(--dim)}
-#hint{position:fixed;bottom:1vmin;right:2vmin;font-size:11px;color:var(--dim);opacity:.5}
-#panel{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:9;padding:2vmin;overflow:auto}
-#panel.open{display:flex}
-#panel form{background:#121826;border:1px solid #2a3550;border-radius:16px;padding:24px;width:min(480px,100%);display:grid;gap:12px;color:#e8f0ff}
-#panel h2{font-weight:400}
-#panel label{display:grid;gap:4px;font-size:13px;color:#8fa3c7}
-#panel input,#panel select,#panel textarea{background:#0a0f1c;border:1px solid #2a3550;border-radius:8px;color:#fff;padding:10px;font:inherit;font-size:15px}
-#panel .btns{display:flex;gap:10px;flex-wrap:wrap}
-#panel button{padding:10px 16px;border-radius:8px;border:0;background:#5ec8ff;color:#000;font-weight:600;cursor:pointer;font-size:14px}
-#panel button.s{background:#2a3550;color:#fff}
-body.idle{cursor:none}
-#stage>*{min-width:0;min-height:0}
-#side{overflow:hidden}
-#quote{grid-column:1/-1;width:100%;padding:1.4vmin 2vmin!important;margin-bottom:-1.5vmin;background:rgba(5,10,25,.3)!important;backdrop-filter:none!important}
-#logoG{bottom:15vmin!important;background-position:center 70%!important}
-#side>.card:not(#verse){flex-shrink:0}
-#side>.card{padding:1.8vmin;flex:0 1 auto;overflow:hidden}
-#verse{flex:1 1 0;overflow:auto;min-height:0}
-#qtext{font-size:max(2.6vmin,14px)!important}#vtext{font-size:max(2vmin,12px)!important}
-#wicon{font-size:7vmin!important}#wtemp{font-size:5.5vmin!important}
-#life .big{font-size:max(2.8vmin,15px)!important}
-#places{overflow:hidden}
-#quote{overflow:hidden}
-#links{display:flex;flex-wrap:wrap;justify-content:center;gap:1vmin 2.5vmin;margin-top:1.6vmin;padding-top:1.4vmin;border-top:1px solid rgba(255,255,255,.1)}
-#links a{color:var(--accent);font-size:max(1.7vmin,12px);text-decoration:none;padding:.8vmin 1.6vmin;border:1px solid var(--accent);border-radius:99px;cursor:pointer;transition:.2s}
-#links a:hover{background:var(--accent);color:#000}
-body.idle #links a{cursor:pointer}
-body{--q:#ffd166}body.amber{--q:#fff1a8}body.green{--q:#ffe066}body.mono{--q:#ffd166}
-#qtext,#vtext{font-weight:700!important;color:var(--q);text-shadow:0 0 14px rgba(255,209,102,.25)}
-#qby,#vref{font-weight:700;color:var(--accent)}
-#time{font-weight:700!important}
-#verse{display:none}body.vs #verse{display:block}
-#vtext{font-size:max(2.3vmin,13px);font-style:italic;line-height:1.35}#vref{font-size:max(1.8vmin,12px);margin-top:.8vmin}
-#track{position:relative;margin-top:7vmin}
-.end{position:absolute;bottom:1.8vmin;font-size:4vmin;line-height:1;text-align:center;filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
-.end small{display:block;font-size:max(1.3vmin,10px);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:.3vmin}
-#origin{left:0}#dest{right:0}
-#track .bar{margin-top:0}
-#walker{position:absolute;bottom:.4vmin;left:0;width:5vmin;height:7vmin;transform:translateX(-50%);transition:left 1s linear;filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
-#walker .a,#walker .l{transform-box:fill-box;transform-origin:50% 0;animation:sw .9s ease-in-out infinite alternate}
-#walker .a2,#walker .l2{animation-direction:alternate-reverse}
-#walker .l{animation-name:sl}
-@keyframes sw{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}@keyframes sl{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
-#walker .body{animation:bob .45s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-3%)}}
-#logoG{position:fixed;inset:0;background:url(logo-globekeys.jpg) center/cover no-repeat;opacity:.38;mix-blend-mode:screen;animation:kb 90s ease-in-out infinite alternate;display:none}
-#logoU{position:fixed;right:3vmin;top:3vmin;width:11vmin;height:11vmin;background:url(logo-u.jpg) center/cover;border-radius:2vmin;opacity:.55;display:none;animation:fl 40s ease-in-out infinite alternate}
-body.bgG #logoG,body.bgB #logoG,body.bgU #logoU,body.bgB #logoU{display:block}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
-@keyframes fl{to{transform:translate(-4vmin,60vmin)}}
-.card{background:rgba(5,10,25,.5)!important}
-#analog{display:none;width:min(34vmin,100%);aspect-ratio:1}
-body.ana #analog{display:block}body.ana #time{display:none}
-#analog .tk{stroke:var(--dim);stroke-width:2}#analog .h{stroke:var(--fg);stroke-linecap:round}#analog .s{stroke:var(--accent);stroke-width:2}
-#loc{background:#2a3550!important;color:#fff!important}
-/* New Year Countdown */
-#ny{margin-top:1.4vmin;padding:1.2vmin 1.6vmin;border-radius:1.4vmin;background:rgba(5,10,25,.48);border:1px solid rgba(94,200,255,.22);display:inline-block;max-width:100%}
-#ny .lbl{margin-bottom:.5vmin;font-size:max(1.3vmin,10px)}
-#nytime{font-size:max(2.6vmin,15px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);letter-spacing:.03em}
-#nytime b{color:var(--accent)}
-#ny .bar{height:.6vmin;margin-top:.8vmin;min-width:220px}
-#nymeta{font-size:max(1.35vmin,11px);color:var(--dim);margin-top:.5vmin}
-/* Metrics pill & dashboard */
-#metricsBtn{position:fixed;bottom:1vmin;left:2vmin;z-index:5;background:rgba(5,10,25,.55);border:1px solid rgba(255,255,255,.15);color:var(--dim);border-radius:99px;padding:.45vmin 1.2vmin;font-size:11px;cursor:pointer;opacity:.65;transition:opacity .25s,color .25s,border-color .25s;font-family:inherit}
-#metricsBtn:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
-body.idle #metricsBtn{opacity:.25}
-body.idle #metricsBtn:hover{opacity:1}
-#metricsPanel{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:10;padding:2vmin;overflow:auto}
-#metricsPanel.open{display:flex}
-.mp-box{background:#121826;border:1px solid #2a3550;border-radius:16px;padding:22px;width:min(820px,100%);max-height:92vh;overflow-y:auto;color:#e8f0ff;display:grid;gap:14px}
-.mp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.mp-head h2{font-weight:600;font-size:20px}
-.mp-note{font-size:12px;color:#8fa3c7}
-.mp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.mp-kpi{background:#0a0f1c;border:1px solid #23304d;border-radius:10px;padding:12px;text-align:center}
-.mp-kpi b{display:block;font-size:22px;color:#5ec8ff;font-variant-numeric:tabular-nums}
-.mp-kpi span{font-size:11px;color:#8fa3c7;text-transform:uppercase;letter-spacing:.08em}
-.mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.mp-cat{background:#0a0f1c;border:1px solid #23304d;border-radius:10px;padding:12px}
-.mp-cat h4{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#5ec8ff;margin-bottom:8px}
-.mp-row{display:grid;gap:3px;margin-bottom:7px;font-size:12px}
-.mp-row:last-child{margin-bottom:0}
-.mp-row .top{display:flex;justify-content:space-between;gap:8px}
-.mp-row .top span:last-child{color:#ffd166;font-weight:600;font-variant-numeric:tabular-nums}
-.mp-track{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-.mp-track i{display:block;height:100%;background:linear-gradient(90deg,#5ec8ff,#ffd166);border-radius:99px}
-.mp-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.mp-btns button{padding:9px 14px;border-radius:8px;border:0;background:#5ec8ff;color:#000;font-weight:600;cursor:pointer;font-size:13px}
-.mp-btns button.s{background:#2a3550;color:#fff}
-.mp-btns button.d{background:#5a2328;color:#ffb4b4}
-</style>
+<style>:root{--fg:#e8f0ff;--dim:#8fa3c7;--accent:#5ec8ff;--bg1:#05070f;--bg2:#101a38}body.amber{--fg:#ffe9c7;--dim:#c79a5c;--accent:#ffb347;--bg1:#0a0604;--bg2:#2a1608}body.green{--fg:#d9ffe6;--dim:#6fb88a;--accent:#4dff9a;--bg1:#030a06;--bg2:#0b2a18}body.mono{--fg:#fff;--dim:#888;--accent:#fff;--bg1:#000;--bg2:#000}*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#000;color:var(--fg);font-family:"Segoe UI",system-ui,Roboto,sans-serif;user-select:none}#bg{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,var(--bg2),var(--bg1) 70%);background-size:140% 140%;animation:bg 60s ease-in-out infinite alternate}@keyframes bg{to{background-position:100% 100%}}#stage{position:fixed;inset:0;padding:3vmin;display:grid;gap:2.5vmin;grid-template-columns:1.4fr 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"clock side" "cal side" "quote quote";transition:transform 3s ease}@media (max-aspect-ratio:1/1){#stage{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;grid-template-areas:"clock" "side" "cal" "quote";overflow-y:auto}}.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:2.2vmin;padding:2.4vmin;backdrop-filter:blur(6px)}.lbl{font-size:max(1.5vmin,11px);letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-bottom:1vmin}#clock{grid-area:clock;background:none;border:0}#time{font-size:min(17vmin,22vw);font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}#time small{font-size:.3em;color:var(--accent);margin-left:.2em}#date{font-size:max(3vmin,15px);color:var(--dim);margin-top:1vmin}#julian{margin-top:1.4vmin;font-size:max(2.4vmin,13px);color:var(--accent);font-variant-numeric:tabular-nums}#side{grid-area:side;display:flex;flex-direction:column;gap:2.5vmin;min-height:0}#weather .row{display:flex;align-items:center;gap:2vmin}#wicon{font-size:9vmin;line-height:1}#wtemp{font-size:7vmin;font-weight:300}#wdesc{font-size:max(2.2vmin,13px);color:var(--dim)}#wmeta{font-size:max(1.8vmin,12px);color:var(--dim);margin-top:1vmin}#forecast{display:flex;gap:1.5vmin;margin-top:1.5vmin;font-size:max(1.8vmin,12px);text-align:center}#forecast div{flex:1;padding:1vmin;border-radius:1vmin;background:rgba(255,255,255,.04)}#life .big{font-size:max(3.4vmin,17px);font-variant-numeric:tabular-nums;font-weight:300;color:var(--fg);line-height:1.35}#life .big b{color:var(--accent);font-weight:500}.bar{height:1.2vmin;border-radius:1vmin;background:rgba(255,255,255,.1);margin-top:1.4vmin;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#fff);width:0}#lifemeta{font-size:max(1.7vmin,12px);color:var(--dim);margin-top:1vmin}#places{grid-area:cal;min-height:0;position:relative;overflow:hidden;padding:0!important;display:flex;flex-direction:column;background:#050814!important}#pStage{position:relative;flex:1 1 auto;min-height:180px;overflow:hidden;background:#050814}#pStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease-in-out;transform:scale(1);will-change:opacity,transform}#pStage img.active{opacity:1;animation:pKB 18s ease-in-out forwards}@keyframes pKB{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,-1%)}}#pGrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,20,.65) 0%,rgba(5,8,20,0) 32%,rgba(5,8,20,.15) 60%,rgba(5,8,20,.88) 100%);pointer-events:none;z-index:2}#pTop{position:absolute;top:1.4vmin;left:1.8vmin;right:1.8vmin;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:1vmin;pointer-events:none}#pTop .lbl{margin:0;color:rgba(232,240,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.85)}#pCount{font-size:max(1.3vmin,10px);color:var(--accent);background:rgba(0,0,0,.5);padding:.35vmin .9vmin;border-radius:99px;border:1px solid rgba(94,200,255,.3);white-space:nowrap}#pInfo{position:absolute;left:1.8vmin;right:1.8vmin;bottom:1.6vmin;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.9)}#pTitle{font-size:max(2.6vmin,15px);font-weight:700;color:#fff;line-height:1.2}#pMeta{font-size:max(1.5vmin,11px);color:var(--accent);font-weight:600;margin-top:.3vmin;display:flex;align-items:center;gap:.8vmin;flex-wrap:wrap}#pDesc{font-size:max(1.4vmin,11px);color:rgba(232,240,255,.88);margin-top:.45vmin;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#pLink{color:#ffd166;text-decoration:none;font-size:max(1.3vmin,10px);font-weight:600;pointer-events:auto;border:1px solid rgba(255,209,102,.45);border-radius:99px;padding:.15vmin .8vmin;background:rgba(0,0,0,.35)}#pLink:hover{background:#ffd166;color:#000}#pCtrls{position:absolute;right:1.4vmin;bottom:1.6vmin;z-index:4;display:flex;gap:.5vmin;opacity:.55;transition:opacity .25s}#places:hover #pCtrls{opacity:1}#pCtrls button{width:3.4vmin;min-width:26px;height:3.4vmin;min-height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:max(1.5vmin,12px);display:flex;align-items:center;justify-content:center;padding:0}#pCtrls button:hover{background:var(--accent);color:#000;border-color:var(--accent)}#pProg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);z-index:4}#pProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd166)}#quote{grid-area:quote;text-align:center}#qtext{font-size:max(3.2vmin,16px);font-weight:300;font-style:italic;transition:opacity 1s}#qby{margin-top:.8vmin;font-size:max(1.9vmin,12px);color:var(--dim)}#hint{position:fixed;bottom:1vmin;right:2vmin;font-size:11px;color:var(--dim);opacity:.5}#panel{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:9;padding:2vmin;overflow:auto}#panel.open{display:flex}#panel form{background:#121826;border:1px solid #2a3550;border-radius:16px;padding:24px;width:min(480px,100%);display:grid;gap:12px;color:#e8f0ff}#panel h2{font-weight:400}#panel label{display:grid;gap:4px;font-size:13px;color:#8fa3c7}#panel input,#panel select,#panel textarea{background:#0a0f1c;border:1px solid #2a3550;border-radius:8px;color:#fff;padding:10px;font:inherit;font-size:15px}#panel .btns{display:flex;gap:10px;flex-wrap:wrap}#panel button{padding:10px 16px;border-radius:8px;border:0;background:#5ec8ff;color:#000;font-weight:600;cursor:pointer;font-size:14px}#panel button.s{background:#2a3550;color:#fff}body.idle{cursor:none}#stage>*{min-width:0;min-height:0}#side{overflow:hidden}#quote{grid-column:1/-1;width:100%;padding:1.4vmin 2vmin!important;margin-bottom:-1.5vmin;background:rgba(5,10,25,.3)!important;backdrop-filter:none!important}#logoG{bottom:15vmin!important;background-position:center 70%!important}#side>.card:not(#verse){flex-shrink:0}#side>.card{padding:1.8vmin;flex:0 1 auto;overflow:hidden}#verse{flex:1 1 0;overflow:auto;min-height:0}#qtext{font-size:max(2.6vmin,14px)!important}#vtext{font-size:max(2vmin,12px)!important}#wicon{font-size:7vmin!important}#wtemp{font-size:5.5vmin!important}#life .big{font-size:max(2.8vmin,15px)!important}#places{overflow:hidden}#quote{overflow:hidden}#links{display:flex;flex-wrap:wrap;justify-content:center;gap:1vmin 2.5vmin;margin-top:1.6vmin;padding-top:1.4vmin;border-top:1px solid rgba(255,255,255,.1)}#links a{color:var(--accent);font-size:max(1.7vmin,12px);text-decoration:none;padding:.8vmin 1.6vmin;border:1px solid var(--accent);border-radius:99px;cursor:pointer;transition:.2s}#links a:hover{background:var(--accent);color:#000}body.idle #links a{cursor:pointer}body{--q:#ffd166}body.amber{--q:#fff1a8}body.green{--q:#ffe066}body.mono{--q:#ffd166}#qtext,#vtext{font-weight:700!important;color:var(--q);text-shadow:0 0 14px rgba(255,209,102,.25)}#qby,#vref{font-weight:700;color:var(--accent)}#time{font-weight:700!important}#verse{display:none}body.vs #verse{display:block}#vtext{font-size:max(2.3vmin,13px);font-style:italic;line-height:1.35}#vref{font-size:max(1.8vmin,12px);margin-top:.8vmin}#track{position:relative;margin-top:7vmin}.end{position:absolute;bottom:1.8vmin;font-size:4vmin;line-height:1;text-align:center;filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}.end small{display:block;font-size:max(1.3vmin,10px);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:.3vmin}#origin{left:0}#dest{right:0}#track .bar{margin-top:0}#walker{position:absolute;bottom:.4vmin;left:0;width:5vmin;height:7vmin;transform:translateX(-50%);transition:left 1s linear;filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}#walker .a,#walker .l{transform-box:fill-box;transform-origin:50% 0;animation:sw .9s ease-in-out infinite alternate}#walker .a2,#walker .l2{animation-direction:alternate-reverse}#walker .l{animation-name:sl}@keyframes sw{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}@keyframes sl{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}#walker .body{animation:bob .45s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-3%)}}#logoG{position:fixed;inset:0;background:url(logo-globekeys.jpg) center/cover no-repeat;opacity:.38;mix-blend-mode:screen;animation:kb 90s ease-in-out infinite alternate;display:none}#logoU{position:fixed;right:3vmin;top:3vmin;width:11vmin;height:11vmin;background:url(logo-u.jpg) center/cover;border-radius:2vmin;opacity:.55;display:none;animation:fl 40s ease-in-out infinite alternate}body.bgG #logoG,body.bgB #logoG,body.bgU #logoU,body.bgB #logoU{display:block}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}@keyframes fl{to{transform:translate(-4vmin,60vmin)}}.card{background:rgba(5,10,25,.5)!important}#analog{display:none;width:min(34vmin,100%);aspect-ratio:1}body.ana #analog{display:block}body.ana #time{display:none}#analog .tk{stroke:var(--dim);stroke-width:2}#analog .h{stroke:var(--fg);stroke-linecap:round}#analog .s{stroke:var(--accent);stroke-width:2}#loc{background:#2a3550!important;color:#fff!important}#ny{margin-top:1.4vmin;padding:1.2vmin 1.6vmin;border-radius:1.4vmin;background:rgba(5,10,25,.48);border:1px solid rgba(94,200,255,.22);display:inline-block;max-width:100%}#ny .lbl{margin-bottom:.5vmin;font-size:max(1.3vmin,10px)}#nytime{font-size:max(2.6vmin,15px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);letter-spacing:.03em}#nytime b{color:var(--accent)}#ny .bar{height:.6vmin;margin-top:.8vmin;min-width:220px}#nymeta{font-size:max(1.35vmin,11px);color:var(--dim);margin-top:.5vmin}#metricsBtn{position:fixed;bottom:1vmin;left:2vmin;z-index:5;background:rgba(5,10,25,.55);border:1px solid rgba(255,255,255,.15);color:var(--dim);border-radius:99px;padding:.45vmin 1.2vmin;font-size:11px;cursor:pointer;opacity:.65;transition:opacity .25s,color .25s,border-color .25s;font-family:inherit}#metricsBtn:hover{opacity:1;color:var(--accent);border-color:var(--accent)}body.idle #metricsBtn{opacity:.25}body.idle #metricsBtn:hover{opacity:1}#metricsPanel{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:10;padding:2vmin;overflow:auto}#metricsPanel.open{display:flex}.mp-box{background:#121826;border:1px solid #2a3550;border-radius:16px;padding:22px;width:min(820px,100%);max-height:92vh;overflow-y:auto;color:#e8f0ff;display:grid;gap:14px}.mp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.mp-head h2{font-weight:600;font-size:20px}.mp-note{font-size:12px;color:#8fa3c7}.mp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.mp-kpi{background:#0a0f1c;border:1px solid #23304d;border-radius:10px;padding:12px;text-align:center}.mp-kpi b{display:block;font-size:22px;color:#5ec8ff;font-variant-numeric:tabular-nums}.mp-kpi span{font-size:11px;color:#8fa3c7;text-transform:uppercase;letter-spacing:.08em}.mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.mp-cat{background:#0a0f1c;border:1px solid #23304d;border-radius:10px;padding:12px}.mp-cat h4{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#5ec8ff;margin-bottom:8px}.mp-row{display:grid;gap:3px;margin-bottom:7px;font-size:12px}.mp-row:last-child{margin-bottom:0}.mp-row .top{display:flex;justify-content:space-between;gap:8px}.mp-row .top span:last-child{color:#ffd166;font-weight:600;font-variant-numeric:tabular-nums}.mp-track{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.mp-track i{display:block;height:100%;background:linear-gradient(90deg,#5ec8ff,#ffd166);border-radius:99px}.mp-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.mp-btns button{padding:9px 14px;border-radius:8px;border:0;background:#5ec8ff;color:#000;font-weight:600;cursor:pointer;font-size:13px}.mp-btns button.s{background:#2a3550;color:#fff}.mp-btns button.d{background:#5a2328;color:#ffb4b4}</style>
 </head>
 <body>
 <div id="bg"></div><div id="logoG"></div><div id="logoU"></div>
 <div id="stage">
-  <section id="clock" class="card">
-    <svg id="analog" viewBox="-100 -100 200 200"><circle r="96" fill="rgba(255,255,255,.04)" stroke="var(--accent)" stroke-width="2"/><g id="ticks"></g><line id="ha" class="h" stroke-width="6" y2="-48"/><line id="ma" class="h" stroke-width="4" y2="-72"/><line id="sa" class="s" y1="12" y2="-80"/><circle r="4" fill="var(--accent)"/></svg>
-    <div id="time">--:--</div>
-    <div id="date"></div>
-    <div id="julian"></div>
-    <div id="ny">
-      <div class="lbl" id="nylbl">New Year Countdown</div>
-      <div id="nytime">--d --h --m --s</div>
-      <div class="bar"><i id="nybar"></i></div>
-      <div id="nymeta"></div>
-    </div>
-  </section>
-  <div id="side">
-    <section id="weather" class="card">
-      <div class="lbl" id="wloc">Weather</div>
-      <div class="row"><div id="wicon">…</div><div><div id="wtemp">--</div><div id="wdesc">Loading…</div></div></div>
-      <div id="wmeta"></div>
-      <div id="forecast"></div>
-    </section>
-    <section id="life" class="card">
-      <div class="lbl">Lifetime Countdown</div>
-      <div class="big" id="lifetxt">Tap ⚙ to set your birth date</div>
-      <div id="track"><div class="end" id="origin" title="Origin: birth">👶<small>Birth</small></div><div class="end" id="dest" title="Destination">📍<small>Destination</small></div><svg id="walker" viewBox="0 0 50 70"><g class="body"><circle cx="25" cy="8" r="7" fill="#f1c9a5"/><path d="M18 4q7-6 14 0q-2-2-7-2t-7 2z" fill="#3b2a1d"/><path d="M17 17h16l3 22H14z" fill="var(--accent)"/><g class="a"><rect x="21" y="17" width="7" height="22" rx="3.5" fill="#f1c9a5"/></g><g class="a a2"><rect x="23" y="17" width="7" height="22" rx="3.5" fill="#d9ad88"/></g><g class="l"><rect x="17" y="38" width="8" height="26" rx="3" fill="#2b3a67"/><rect x="16" y="61" width="12" height="6" rx="3" fill="#eee"/></g><g class="l l2"><rect x="25" y="38" width="8" height="26" rx="3" fill="#1d2848"/><rect x="24" y="61" width="12" height="6" rx="3" fill="#ccc"/></g></g></svg><div class="bar"><i id="lifebar"></i></div></div>
-      <div id="lifemeta"></div>
-    </section>
-    <section id="verse" class="card"><div class="lbl">📖 Verse of the Day</div><div id="vtext"></div><div id="vref"></div></section>
-  </div>
-  <section id="places" class="card">
-    <div id="pStage">
-      <img id="pImgA" alt="">
-      <img id="pImgB" alt="">
-      <div id="pGrad"></div>
-      <div id="pTop">
-        <div class="lbl">🌍 Beautiful &amp; Unique Places</div>
-        <div id="pCount">Loading globe…</div>
-      </div>
-      <div id="pInfo">
-        <div id="pTitle">Discovering the world…</div>
-        <div id="pMeta"><span id="pCountry">All countries</span><a id="pLink" href="https://en.wikipedia.org" target="_blank" rel="noopener">Explore ↗</a></div>
-        <div id="pDesc">Connecting to global archives across every country.</div>
-      </div>
-      <div id="pCtrls">
-        <button type="button" id="pPrev" title="Previous place">‹</button>
-        <button type="button" id="pPlay" title="Pause / Resume">⏸</button>
-        <button type="button" id="pNext" title="Next place">›</button>
-      </div>
-      <div id="pProg"><i id="pBar"></i></div>
-    </div>
-  </section>
-  <section id="quote" class="card"><div id="qtext"></div><div id="qby"></div>
-    <nav id="links"><a href="https://www.globe-keys.com/" target="_blank" rel="noopener">Unfold — Turn What Lives in Your Mind Into Real Life</a><a href="https://lifechrono.globe-keys.com/" target="_blank" rel="noopener">CHRONOS — Autonomous Lifetime Clock &amp; 3D Anatomy</a><a href="https://livehomebridge.com/" target="_blank" rel="noopener">HomeBridge Live — Real-Time Home Tracker &amp; Connection Hub</a></nav></section>
+<section id="clock" class="card">
+<svg id="analog" viewBox="-100 -100 200 200"><circle r="96" fill="rgba(255,255,255,.04)" stroke="var(--accent)" stroke-width="2"/><g id="ticks"></g><line id="ha" class="h" stroke-width="6" y2="-48"/><line id="ma" class="h" stroke-width="4" y2="-72"/><line id="sa" class="s" y1="12" y2="-80"/><circle r="4" fill="var(--accent)"/></svg>
+<div id="time">--:--</div>
+<div id="date"></div>
+<div id="julian"></div>
+<div id="ny">
+<div class="lbl" id="nylbl">New Year Countdown</div>
+<div id="nytime">--d --h --m --s</div>
+<div class="bar"><i id="nybar"></i></div>
+<div id="nymeta"></div>
+</div>
+</section>
+<div id="side">
+<section id="weather" class="card">
+<div class="lbl" id="wloc">Weather</div>
+<div class="row"><div id="wicon">…</div><div><div id="wtemp">--</div><div id="wdesc">Loading…</div></div></div>
+<div id="wmeta"></div>
+<div id="forecast"></div>
+</section>
+<section id="life" class="card">
+<div class="lbl">Lifetime Countdown</div>
+<div class="big" id="lifetxt">Tap ⚙ to set your birth date</div>
+<div id="track"><div class="end" id="origin" title="Origin: birth">👶<small>Birth</small></div><div class="end" id="dest" title="Destination">📍<small>Destination</small></div><svg id="walker" viewBox="0 0 50 70"><g class="body"><circle cx="25" cy="8" r="7" fill="#f1c9a5"/><path d="M18 4q7-6 14 0q-2-2-7-2t-7 2z" fill="#3b2a1d"/><path d="M17 17h16l3 22H14z" fill="var(--accent)"/><g class="a"><rect x="21" y="17" width="7" height="22" rx="3.5" fill="#f1c9a5"/></g><g class="a a2"><rect x="23" y="17" width="7" height="22" rx="3.5" fill="#d9ad88"/></g><g class="l"><rect x="17" y="38" width="8" height="26" rx="3" fill="#2b3a67"/><rect x="16" y="61" width="12" height="6" rx="3" fill="#eee"/></g><g class="l l2"><rect x="25" y="38" width="8" height="26" rx="3" fill="#1d2848"/><rect x="24" y="61" width="12" height="6" rx="3" fill="#ccc"/></g></g></svg><div class="bar"><i id="lifebar"></i></div></div>
+<div id="lifemeta"></div>
+</section>
+<section id="verse" class="card"><div class="lbl">📖 Verse of the Day</div><div id="vtext"></div><div id="vref"></div></section>
+</div>
+<section id="places" class="card">
+<div id="pStage">
+<img id="pImgA" alt="">
+<img id="pImgB" alt="">
+<div id="pGrad"></div>
+<div id="pTop">
+<div class="lbl">🌍 Beautiful &amp; Unique Places</div>
+<div id="pCount">Loading globe…</div>
+</div>
+<div id="pInfo">
+<div id="pTitle">Discovering the world…</div>
+<div id="pMeta"><span id="pCountry">All countries</span><a id="pLink" href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Explore ↗</a></div>
+<div id="pDesc">Connecting to global archives across every country.</div>
+</div>
+<div id="pCtrls">
+<button type="button" id="pPrev" title="Previous place">‹</button>
+<button type="button" id="pPlay" title="Pause / Resume">⏸</button>
+<button type="button" id="pNext" title="Next place">›</button>
+</div>
+<div id="pProg"><i id="pBar"></i></div>
+</div>
+</section>
+<section id="quote" class="card"><div id="qtext"></div><div id="qby"></div>
+<nav id="links"><a href="https://www.globe-keys.com/" target="_blank" rel="noopener noreferrer">Unfold — Turn What Lives in Your Mind Into Real Life</a><a href="https://lifechrono.globe-keys.com/" target="_blank" rel="noopener noreferrer">CHRONOS — Autonomous Lifetime Clock &amp; 3D Anatomy</a><a href="https://livehomebridge.com/" target="_blank" rel="noopener noreferrer">HomeBridge Live — Real-Time Home Tracker &amp; Connection Hub</a></nav></section>
 </div>
 <div id="hint">Tap/click: settings · F: fullscreen · M: metrics</div>
 <button type="button" id="metricsBtn" title="View visitor metrics">📊 Metrics · 1</button>
-
 <div id="metricsPanel">
-  <div class="mp-box">
-    <div class="mp-head">
-      <div>
-        <h2>📊 Visitor Metrics by Category</h2>
-        <div class="mp-note">Stored locally in this browser across visits (no cookies, no third-party tracking).</div>
-      </div>
-      <div class="mp-btns">
-        <button type="button" class="s" id="mExportJson">Export JSON</button>
-        <button type="button" class="s" id="mExportCsv">Export CSV</button>
-        <button type="button" class="d" id="mReset">Reset</button>
-        <button type="button" id="mClose">Close</button>
-      </div>
-    </div>
-    <div class="mp-kpis" id="mKpis"></div>
-    <div class="mp-grid" id="mGrid"></div>
-  </div>
+<div class="mp-box">
+<div class="mp-head">
+<div>
+<h2>📊 Visitor Metrics by Category</h2>
+<div class="mp-note">Stored locally in this browser across visits (no cookies, no third-party tracking).</div>
 </div>
-
+<div class="mp-btns">
+<button type="button" class="s" id="mExportJson">Export JSON</button>
+<button type="button" class="s" id="mExportCsv">Export CSV</button>
+<button type="button" class="d" id="mReset">Reset</button>
+<button type="button" id="mClose">Close</button>
+</div>
+</div>
+<div class="mp-kpis" id="mKpis"></div>
+<div class="mp-grid" id="mGrid"></div>
+</div>
+</div>
 <div id="panel"><form id="form">
-  <h2>⚙ Settings</h2>
-  <label>Your name<input id="f_name" placeholder="e.g. Alex"></label>
-  <label>Birth date<input id="f_birth" type="date"></label>
-  <label>Life expectancy (years)<input id="f_life" type="number" min="1" max="130" value="80"></label>
-  <label>Weather city (blank = auto-detect location)<input id="f_city" placeholder="e.g. Austin"></label>
-  <label>Units<select id="f_units"><option value="f">°F / mph</option><option value="c">°C / km/h</option></select></label>
-  <label>Clock<select id="f_hour"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
-  <label>Verse of the Day (below lifetime countdown)<select id="f_verse"><option value="on">On</option><option value="off">Off</option></select></label>
-  <label>Daily quote source<select id="f_qsrc"><option value="both">Bible + General</option><option value="gen">General only</option><option value="bible">Bible only</option></select></label>
-  <label>World places slide speed<select id="f_psec"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="25">25 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
-  <label>Clock face<select id="f_face"><option value="digital">Numbers (digital)</option><option value="analog">Circle (analog)</option></select></label>
-  <label>Background logos<select id="f_bg"><option value="B">GlobeKeys + U</option><option value="G">GlobeKeys only</option><option value="U">U only</option><option value="">None</option></select></label>
-  <label>Theme<select id="f_theme"><option value="">Midnight blue</option><option value="amber">Amber</option><option value="green">Matrix green</option><option value="mono">OLED mono</option></select></label>
-  <label>Your own quotes (one per line, optional)<textarea id="f_quotes" rows="3"></textarea></label>
-  <div class="btns"><button type="button" id="loc">📍 Use my location</button><button type="button" class="s" id="openMetrics">📊 Metrics</button><button>Save</button><button type="button" class="s" id="cancel">Close</button><button type="button" class="s" id="fs">Fullscreen</button></div>
+<h2>⚙ Settings</h2>
+<label>Your name<input id="f_name" placeholder="e.g. Alex"></label>
+<label>Birth date<input id="f_birth" type="date"></label>
+<label>Life expectancy (years)<input id="f_life" type="number" min="1" max="130" value="80"></label>
+<label>Weather city (blank = auto-detect location)<input id="f_city" placeholder="e.g. Austin"></label>
+<label>Units<select id="f_units"><option value="f">°F / mph</option><option value="c">°C / km/h</option></select></label>
+<label>Clock<select id="f_hour"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
+<label>Verse of the Day (below lifetime countdown)<select id="f_verse"><option value="on">On</option><option value="off">Off</option></select></label>
+<label>Daily quote source<select id="f_qsrc"><option value="both">Bible + General</option><option value="gen">General only</option><option value="bible">Bible only</option></select></label>
+<label>World places slide speed<select id="f_psec"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="25">25 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
+<label>Clock face<select id="f_face"><option value="digital">Numbers (digital)</option><option value="analog">Circle (analog)</option></select></label>
+<label>Background logos<select id="f_bg"><option value="B">GlobeKeys + U</option><option value="G">GlobeKeys only</option><option value="U">U only</option><option value="">None</option></select></label>
+<label>Theme<select id="f_theme"><option value="">Midnight blue</option><option value="amber">Amber</option><option value="green">Matrix green</option><option value="mono">OLED mono</option></select></label>
+<label>Your own quotes (one per line, optional)<textarea id="f_quotes" rows="3"></textarea></label>
+<div class="btns"><button type="button" id="loc">📍 Use my location</button><button type="button" class="s" id="openMetrics">📊 Metrics</button><button type="button" class="s" id="wipeData" style="background:#5a2328!important;color:#ffb4b4!important">🗑 Wipe Data</button><button>Save</button><button type="button" class="s" id="cancel">Close</button><button type="button" class="s" id="fs">Fullscreen</button></div>
 </form></div>
-
-<script>
+<script>/* © GlobeKeys — Protected Application. Unauthorized copying or duplication prohibited. */
 "use strict";
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Security: frame-busting against clickjacking/unauthorized embedding */
+try{if(window.top!==window.self){window.top.location=window.self.location}}catch(e){document.documentElement.style.display="none"}
+/* Security: AES-GCM 256-bit PII Encryption in localStorage (Web Crypto API) */
+const Vault=(()=>{
+const KNAME="cs_vk_v1";
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(){
+if(!window.crypto||!crypto.subtle)return null;
+try{
+const saved=localStorage.getItem(KNAME);
+if(saved)return await crypto.subtle.importKey("jwk",JSON.parse(saved),{name:"AES-GCM"},true,["encrypt","decrypt"]);
+const k=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+localStorage.setItem(KNAME,JSON.stringify(await crypto.subtle.exportKey("jwk",k)));
+return k;
+}catch(e){return null}
+}
+async function set(slot,obj){
+const raw=JSON.stringify(obj);
+const k=await key();
+if(!k){localStorage.setItem(slot,raw);return}
+const iv=crypto.getRandomValues(new Uint8Array(12));
+const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(raw));
+localStorage.setItem(slot,JSON.stringify({enc:1,iv:b64(iv),d:b64(ct)}));
+}
+async function get(slot){
+const raw=localStorage.getItem(slot);
+if(!raw)return null;
+try{
+const parsed=JSON.parse(raw);
+if(parsed&&parsed.enc===1&&parsed.iv&&parsed.d){
+const k=await key();if(!k)return null;
+const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(parsed.iv)},k,ub64(parsed.d));
+return JSON.parse(new TextDecoder().decode(pt));
+}
+return parsed;
+}catch(e){return null}
+}
+function wipe(){["cs","cs_pii","csloc","cs_metrics_v1",KNAME].forEach(k=>localStorage.removeItem(k))}
+return {set,get,wipe};
+})();
+/* Soft anti-copy / anti-duplication deterrents (preserves normal form/link use) */
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea,a"))e.preventDefault()});
+document.addEventListener("dragstart",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{
+const k=(e.key||"").toLowerCase();
+if((e.ctrlKey||e.metaKey)&&(k==="u"||k==="s"))e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(k==="i"||k==="j"||k==="c"))e.preventDefault();
+if(e.key==="F12")e.preventDefault();
+});
+console.log("%c© GlobeKeys — Chrono Screensaver","color:#5ec8ff;font-size:16px;font-weight:bold");
+console.log("%cProtected application. Unauthorized copying, cloning, or redistribution is prohibited.","color:#ffd166;font-size:12px");
 const $=id=>document.getElementById(id);
 const DEF={verse:"on",qsrc:"both",face:"digital",bg:"B",psec:"15",name:"",birth:"",life:80,city:"",units:"f",hour:"12",theme:"",quotes:""};
-let S=Object.assign({},DEF,JSON.parse(localStorage.getItem("cs")||"{}"));
+let S=Object.assign({},DEF);
+try{const raw=localStorage.getItem("cs");if(raw){const p=JSON.parse(raw);if(p&&!p.enc)S=Object.assign({},DEF,p)}}catch(e){}
 const pad=n=>String(n).padStart(2,"0");
-
 /* ---------- Julian date ---------- */
 function julian(d){
-  const jdn=d.getTime()/86400000+2440587.5;               // Julian Day (UTC based, fractional)
-  const start=new Date(d.getFullYear(),0,0);
-  const doy=Math.floor((d-start)/86400000);               // ordinal day of year
-  const yd=(d.getFullYear()%100)*1000+doy;                // YYDDD "Julian date" used in industry
-  return {jd:jdn,doy,yd,total:(d.getFullYear()%4==0&&(d.getFullYear()%100!=0||d.getFullYear()%400==0))?366:365};
+const jdn=d.getTime()/86400000+2440587.5;               // Julian Day (UTC based, fractional)
+const start=new Date(d.getFullYear(),0,0);
+const doy=Math.floor((d-start)/86400000);               // ordinal day of year
+const yd=(d.getFullYear()%100)*1000+doy;                // YYDDD "Julian date" used in industry
+return {jd:jdn,doy,yd,total:(d.getFullYear()%4==0&&(d.getFullYear()%100!=0||d.getFullYear()%400==0))?366:365};
 }
-
 /* ---------- Clock ---------- */
 function tick(){
-  const d=new Date();
-  let h=d.getHours(),ap="";
-  if(S.hour==="12"){ap=h>=12?"PM":"AM";h=h%12||12}
-  const rot=(id,a)=>$(id).setAttribute("transform",`rotate(${a})`);
-  rot("sa",d.getSeconds()*6);rot("ma",d.getMinutes()*6+d.getSeconds()/10);rot("ha",(d.getHours()%12)*30+d.getMinutes()/2);
-  $("time").innerHTML=pad(h)+":"+pad(d.getMinutes())+"<small>"+pad(d.getSeconds())+(ap?" "+ap:"")+"</small>";
-  $("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
-  const j=julian(d);
-  $("julian").textContent=`Julian day ${j.doy}/${j.total} · ${j.yd} · JD ${j.jd.toFixed(5)}`;
-  life(d);
-  newYear(d);
-  if(d.getDate()!==tick.day){tick.day=d.getDate();quote(d)}
+const d=new Date();
+let h=d.getHours(),ap="";
+if(S.hour==="12"){ap=h>=12?"PM":"AM";h=h%12||12}
+const rot=(id,a)=>$(id).setAttribute("transform",`rotate(${a})`);
+rot("sa",d.getSeconds()*6);rot("ma",d.getMinutes()*6+d.getSeconds()/10);rot("ha",(d.getHours()%12)*30+d.getMinutes()/2);
+$("time").innerHTML=pad(h)+":"+pad(d.getMinutes())+"<small>"+pad(d.getSeconds())+(ap?" "+ap:"")+"</small>";
+$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+const j=julian(d);
+$("julian").textContent=`Julian day ${j.doy}/${j.total} · ${j.yd} · JD ${j.jd.toFixed(5)}`;
+life(d);
+newYear(d);
+if(d.getDate()!==tick.day){tick.day=d.getDate();quote(d)}
 }
-
 /* ---------- Real-time New Year Countdown ---------- */
 function newYear(now){
-  const y=now.getFullYear();
-  const isNewYearDay=(now.getMonth()===0 && now.getDate()===1);
-  const start=new Date(y,0,1,0,0,0,0);
-  const target=new Date(y+1,0,1,0,0,0,0);
-  const total=target-start;
-  const elapsed=now-start;
-  const pct=Math.min(100,Math.max(0,(elapsed/total)*100));
-  $("nylbl").textContent=`🎆 New Year ${y+1} Countdown`;
-  if(isNewYearDay){
-    $("nytime").innerHTML=`<b>Happy New Year ${y}!</b> 🎉`;
-    $("nybar").style.width="100%";
-    $("nymeta").textContent=`Day 1 of ${y} · Counting down to ${y+1}`;
-    return;
-  }
-  const ms=Math.max(0,target-now);
-  const s=Math.floor(ms/1000);
-  const days=Math.floor(s/86400);
-  const hrs=Math.floor((s%86400)/3600);
-  const mins=Math.floor((s%3600)/60);
-  const secs=s%60;
-  $("nytime").innerHTML=`<b>${days}</b>d <b>${pad(hrs)}</b>h <b>${pad(mins)}</b>m <b>${pad(secs)}</b>s`;
-  $("nybar").style.width=pct.toFixed(4)+"%";
-  $("nymeta").textContent=`${pct.toFixed(4)}% of ${y} complete`;
+const y=now.getFullYear();
+const isNewYearDay=(now.getMonth()===0 && now.getDate()===1);
+const start=new Date(y,0,1,0,0,0,0);
+const target=new Date(y+1,0,1,0,0,0,0);
+const total=target-start;
+const elapsed=now-start;
+const pct=Math.min(100,Math.max(0,(elapsed/total)*100));
+$("nylbl").textContent=`🎆 New Year ${y+1} Countdown`;
+if(isNewYearDay){
+$("nytime").innerHTML=`<b>Happy New Year ${y}!</b> 🎉`;
+$("nybar").style.width="100%";
+$("nymeta").textContent=`Day 1 of ${y} · Counting down to ${y+1}`;
+return;
 }
-
+const ms=Math.max(0,target-now);
+const s=Math.floor(ms/1000);
+const days=Math.floor(s/86400);
+const hrs=Math.floor((s%86400)/3600);
+const mins=Math.floor((s%3600)/60);
+const secs=s%60;
+$("nytime").innerHTML=`<b>${days}</b>d <b>${pad(hrs)}</b>h <b>${pad(mins)}</b>m <b>${pad(secs)}</b>s`;
+$("nybar").style.width=pct.toFixed(4)+"%";
+$("nymeta").textContent=`${pct.toFixed(4)}% of ${y} complete`;
+}
 /* ---------- Lifetime countdown ---------- */
 function life(now){
-  const el=$("lifetxt");
-  if(!S.birth){el.textContent="Tap to set your birth date";$("lifebar").style.width="0";$("lifemeta").textContent="";return}
-  const b=new Date(S.birth+"T00:00:00");
-  const end=new Date(b);end.setFullYear(b.getFullYear()+Number(S.life));
-  let ms=end-now;
-  const total=end-b,done=Math.min(1,(now-b)/total);
-  if(ms<=0){el.textContent="Every day now is a bonus 🎉";$("lifebar").style.width="100%";return}
-  const s=Math.floor(ms/1000),days=Math.floor(s/86400);
-  const yrs=Math.floor(days/365.2425),rd=days-Math.floor(yrs*365.2425);
-  el.innerHTML=`<b>${days.toLocaleString()}</b> days left<br>`+
-    `${pad(Math.floor(s%86400/3600))}h ${pad(Math.floor(s%3600/60))}m ${pad(s%60)}s`;
-  $("lifebar").style.width=(done*100).toFixed(3)+"%";$("walker").style.left=Math.min(97,Math.max(3,done*100))+"%";
-  const age=(now-b)/(365.2425*86400000);
-  $("lifemeta").textContent=`${(done*100).toFixed(2)}% lived · age ${age.toFixed(2)} · ≈${Math.floor(days/7).toLocaleString()} weeks remain`;
+const el=$("lifetxt");
+if(!S.birth){el.textContent="Tap to set your birth date";$("lifebar").style.width="0";$("lifemeta").textContent="";return}
+const b=new Date(S.birth+"T00:00:00");
+const end=new Date(b);end.setFullYear(b.getFullYear()+Number(S.life));
+let ms=end-now;
+const total=end-b,done=Math.min(1,(now-b)/total);
+if(ms<=0){el.textContent="Every day now is a bonus 🎉";$("lifebar").style.width="100%";return}
+const s=Math.floor(ms/1000),days=Math.floor(s/86400);
+const yrs=Math.floor(days/365.2425),rd=days-Math.floor(yrs*365.2425);
+el.innerHTML=`<b>${days.toLocaleString()}</b> days left<br>`+
+`${pad(Math.floor(s%86400/3600))}h ${pad(Math.floor(s%3600/60))}m ${pad(s%60)}s`;
+$("lifebar").style.width=(done*100).toFixed(3)+"%";$("walker").style.left=Math.min(97,Math.max(3,done*100))+"%";
+const age=(now-b)/(365.2425*86400000);
+$("lifemeta").textContent=`${(done*100).toFixed(2)}% lived · age ${age.toFixed(2)} · ≈${Math.floor(days/7).toLocaleString()} weeks remain`;
 }
-
 /* ---------- World Beautiful & Unique Places (All Countries + Wikipedia/Commons) ---------- */
 const SEED_PLACES=[
-  ["Santorini","Greece","Europe","Iconic whitewashed cliffside villages overlooking the caldera of the Aegean Sea."],
-  ["Machu Picchu","Peru","Americas","15th-century Inca citadel perched high in the misty Andes Mountains."],
-  ["Petra","Jordan","Asia","Ancient rose-red rock-cut city carved into dramatic sandstone cliffs."],
-  ["Bora Bora","French Polynesia","Oceania","Emerald lagoon surrounded by coral reefs and Mount Otemanu."],
-  ["Salar de Uyuni","Bolivia","Americas","The world's largest salt flat, transforming into a giant sky mirror after rain."],
-  ["Angkor Wat","Cambodia","Asia","Monumental ancient temple complex surrounded by lush tropical jungle."],
-  ["Cappadocia","Turkey","Asia","Surreal volcanic fairy chimneys and sunrise hot-air balloons."],
-  ["Banff National Park","Canada","Americas","Glacial turquoise lakes beneath dramatic snow-dusted Rocky Mountain peaks."],
-  ["Mount Fuji","Japan","Asia","Perfectly symmetrical sacred stratovolcano rising above lakes and cherry blossoms."],
-  ["Victoria Falls","Zambia & Zimbabwe","Africa","The 'Smoke That Thunders' — one of the largest waterfalls on Earth."],
-  ["Ha Long Bay","Vietnam","Asia","Thousands of emerald limestone karst islands rising from tranquil waters."],
-  ["Serengeti National Park","Tanzania","Africa","Endless golden savannahs home to the Great Migration."],
-  ["Milford Sound","New Zealand","Oceania","Towering sheer fiords, cascading waterfalls, and reflective mirror waters."],
-  ["Taj Mahal","India","Asia","White marble masterpiece built as an eternal monument of love."],
-  ["Grand Canyon","United States","Americas","Vast layered red-rock gorge carved by the Colorado River."],
-  ["Zhangjiajie National Forest Park","China","Asia","Towering sandstone pillars shrouded in drifting mountain mist."],
-  ["Pyramids of Giza","Egypt","Africa","Timeless ancient wonders standing at the edge of the Sahara desert."],
-  ["Iguazu Falls","Argentina & Brazil","Americas","A breathtaking semicircle of 275 thunderous subtropical waterfalls."],
-  ["Northern Lights (Tromsø)","Norway","Europe","Shimmering emerald auroras dancing above Arctic fjords."],
-  ["Great Barrier Reef","Australia","Oceania","World's largest coral reef system visible from outer space."],
-  ["Table Mountain","South Africa","Africa","Flat-topped peak overlooking Cape Town and two oceans."],
-  ["Amalfi Coast","Italy","Europe","Pastel hillside towns clinging to dramatic Mediterranean sea cliffs."],
-  ["Bagan","Myanmar","Asia","Thousands of ancient Buddhist stupas scattered across a golden plain."],
-  ["Plitvice Lakes National Park","Croatia","Europe","Cascading terraced turquoise lakes connected by lush forest waterfalls."],
-  ["Lençóis Maranhenses National Park","Brazil","Americas","Sweeping white sand dunes filled with crystal-clear rainwater lagoons."],
-  ["Reynisfjara","Iceland","Europe","Volcanic black-sand beach framed by geometric basalt sea columns."],
-  ["Chefchaouen","Morocco","Africa","Enchanting mountain town washed in glowing shades of blue."],
-  ["Lauterbrunnen","Switzerland","Europe","Alpine valley of 72 waterfalls framed by snow-capped granite cliffs."],
-  ["Torres del Paine National Park","Chile","Americas","Jagged Patagonian granite spires above electric-blue glacial lakes."],
-  ["Galápagos Islands","Ecuador","Americas","Volcanic archipelago home to rare wildlife found nowhere else on Earth."]
+["Santorini","Greece","Europe","Iconic whitewashed cliffside villages overlooking the caldera of the Aegean Sea."],
+["Machu Picchu","Peru","Americas","15th-century Inca citadel perched high in the misty Andes Mountains."],
+["Petra","Jordan","Asia","Ancient rose-red rock-cut city carved into dramatic sandstone cliffs."],
+["Bora Bora","French Polynesia","Oceania","Emerald lagoon surrounded by coral reefs and Mount Otemanu."],
+["Salar de Uyuni","Bolivia","Americas","The world's largest salt flat, transforming into a giant sky mirror after rain."],
+["Angkor Wat","Cambodia","Asia","Monumental ancient temple complex surrounded by lush tropical jungle."],
+["Cappadocia","Turkey","Asia","Surreal volcanic fairy chimneys and sunrise hot-air balloons."],
+["Banff National Park","Canada","Americas","Glacial turquoise lakes beneath dramatic snow-dusted Rocky Mountain peaks."],
+["Mount Fuji","Japan","Asia","Perfectly symmetrical sacred stratovolcano rising above lakes and cherry blossoms."],
+["Victoria Falls","Zambia & Zimbabwe","Africa","The 'Smoke That Thunders' — one of the largest waterfalls on Earth."],
+["Ha Long Bay","Vietnam","Asia","Thousands of emerald limestone karst islands rising from tranquil waters."],
+["Serengeti National Park","Tanzania","Africa","Endless golden savannahs home to the Great Migration."],
+["Milford Sound","New Zealand","Oceania","Towering sheer fiords, cascading waterfalls, and reflective mirror waters."],
+["Taj Mahal","India","Asia","White marble masterpiece built as an eternal monument of love."],
+["Grand Canyon","United States","Americas","Vast layered red-rock gorge carved by the Colorado River."],
+["Zhangjiajie National Forest Park","China","Asia","Towering sandstone pillars shrouded in drifting mountain mist."],
+["Pyramids of Giza","Egypt","Africa","Timeless ancient wonders standing at the edge of the Sahara desert."],
+["Iguazu Falls","Argentina & Brazil","Americas","A breathtaking semicircle of 275 thunderous subtropical waterfalls."],
+["Northern Lights (Tromsø)","Norway","Europe","Shimmering emerald auroras dancing above Arctic fjords."],
+["Great Barrier Reef","Australia","Oceania","World's largest coral reef system visible from outer space."],
+["Table Mountain","South Africa","Africa","Flat-topped peak overlooking Cape Town and two oceans."],
+["Amalfi Coast","Italy","Europe","Pastel hillside towns clinging to dramatic Mediterranean sea cliffs."],
+["Bagan","Myanmar","Asia","Thousands of ancient Buddhist stupas scattered across a golden plain."],
+["Plitvice Lakes National Park","Croatia","Europe","Cascading terraced turquoise lakes connected by lush forest waterfalls."],
+["Lençóis Maranhenses National Park","Brazil","Americas","Sweeping white sand dunes filled with crystal-clear rainwater lagoons."],
+["Reynisfjara","Iceland","Europe","Volcanic black-sand beach framed by geometric basalt sea columns."],
+["Chefchaouen","Morocco","Africa","Enchanting mountain town washed in glowing shades of blue."],
+["Lauterbrunnen","Switzerland","Europe","Alpine valley of 72 waterfalls framed by snow-capped granite cliffs."],
+["Torres del Paine National Park","Chile","Americas","Jagged Patagonian granite spires above electric-blue glacial lakes."],
+["Galápagos Islands","Ecuador","Americas","Volcanic archipelago home to rare wildlife found nowhere else on Earth."]
 ];
 let pQueue=[],pHist=[],pIdx=-1,pCountries=[],pActiveA=true,pTimer=null,pProgStart=0,pPaused=false,pBusy=false;
 const pCache={};
 function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
 async function loadAllCountries(){
-  try{
-    const res=await fetch("https://restcountries.com/v3.1/all?fields=name,region,subregion,flag,capital,cca2");
-    if(!res.ok)throw new Error("countries api");
-    const data=await res.json();
-    pCountries=shuffle(data.filter(c=>c.name&&c.name.common));
-    $("pCount").textContent=`${pCountries.length} countries connected`;
-    track("places","Globe Index Loaded ("+pCountries.length+" countries)");
-  }catch(e){
-    $("pCount").textContent=`${SEED_PLACES.length}+ wonders`;
-  }
+try{
+const res=await fetch("https://restcountries.com/v3.1/all?fields=name,region,subregion,flag,capital,cca2");
+if(!res.ok)throw new Error("countries api");
+const data=await res.json();
+pCountries=shuffle(data.filter(c=>c.name&&c.name.common));
+$("pCount").textContent=`${pCountries.length} countries connected`;
+track("places","Globe Index Loaded ("+pCountries.length+" countries)");
+}catch(e){
+$("pCount").textContent=`${SEED_PLACES.length}+ wonders`;
+}
 }
 async function wikiSummary(title){
-  const k="w:"+title;if(pCache[k])return pCache[k];
-  try{
-    const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
-    if(!r.ok)return null;
-    const j=await r.json();
-    const img=(j.originalimage&&j.originalimage.source)||(j.thumbnail&&j.thumbnail.source);
-    if(!img||/\.svg(\?|$)/i.test(img))return null;
-    const out={title:j.title||title,img,desc:j.extract||"",url:(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||("https://en.wikipedia.org/wiki/"+encodeURIComponent(title))};
-    pCache[k]=out;return out;
-  }catch(e){return null}
+const k="w:"+title;if(pCache[k])return pCache[k];
+try{
+const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
+if(!r.ok)return null;
+const j=await r.json();
+const img=(j.originalimage&&j.originalimage.source)||(j.thumbnail&&j.thumbnail.source);
+if(!img||/\.svg(\?|$)/i.test(img))return null;
+const out={title:j.title||title,img,desc:j.extract||"",url:(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||("https://en.wikipedia.org/wiki/"+encodeURIComponent(title))};
+pCache[k]=out;return out;
+}catch(e){return null}
 }
 async function commonsPhoto(query){
-  try{
-    const u="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch="+encodeURIComponent(query+" landscape OR landmark filetype:bitmap")+"&prop=imageinfo&iiprop=url|size&iiurlwidth=1280&format=json&origin=*";
-    const r=await fetch(u);if(!r.ok)return null;
-    const j=await r.json();if(!j.query||!j.query.pages)return null;
-    const pages=Object.values(j.query.pages).filter(p=>p.imageinfo&&p.imageinfo[0]&&p.imageinfo[0].width>600);
-    if(!pages.length)return null;
-    const pick=pages[Math.floor(Math.random()*pages.length)].imageinfo[0];
-    return pick.thumburl||pick.url;
-  }catch(e){return null}
+try{
+const u="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch="+encodeURIComponent(query+" landscape OR landmark filetype:bitmap")+"&prop=imageinfo&iiprop=url|size&iiurlwidth=1280&format=json&origin=*";
+const r=await fetch(u);if(!r.ok)return null;
+const j=await r.json();if(!j.query||!j.query.pages)return null;
+const pages=Object.values(j.query.pages).filter(p=>p.imageinfo&&p.imageinfo[0]&&p.imageinfo[0].width>600);
+if(!pages.length)return null;
+const pick=pages[Math.floor(Math.random()*pages.length)].imageinfo[0];
+return pick.thumburl||pick.url;
+}catch(e){return null}
 }
 async function fetchPlaceForCountry(c){
-  const cname=c.name.common;
-  const flag=c.flag||"🌍";
-  const region=c.subregion||c.region||"World";
-  const tries=[
-    `Tourism in ${cname}`,
-    c.capital&&c.capital[0]?c.capital[0]:null,
-    cname
-  ].filter(Boolean);
-  for(const t of tries){
-    const w=await wikiSummary(t);
-    if(w)return {title:t===cname?cname:`${w.title}`,country:cname,region,flag,desc:w.desc,img:w.img,url:w.url};
-  }
-  const cImg=await commonsPhoto(cname);
-  if(cImg)return {title:c.capital&&c.capital[0]?`${c.capital[0]}, ${cname}`:cname,country:cname,region,flag,desc:`Scenic landmark from ${cname} (${region}).`,img:cImg,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(cname)};
-  return null;
+const cname=c.name.common;
+const flag=c.flag||"🌍";
+const region=c.subregion||c.region||"World";
+const tries=[
+`Tourism in ${cname}`,
+c.capital&&c.capital[0]?c.capital[0]:null,
+cname
+].filter(Boolean);
+for(const t of tries){
+const w=await wikiSummary(t);
+if(w)return {title:t===cname?cname:`${w.title}`,country:cname,region,flag,desc:w.desc,img:w.img,url:w.url};
+}
+const cImg=await commonsPhoto(cname);
+if(cImg)return {title:c.capital&&c.capital[0]?`${c.capital[0]}, ${cname}`:cname,country:cname,region,flag,desc:`Scenic landmark from ${cname} (${region}).`,img:cImg,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(cname)};
+return null;
 }
 async function fetchNextPlace(){
-  // Alternate between curated world wonders and random countries from all ~250 countries
-  const useCountry=pCountries.length>0 && (pQueue.length===0 || Math.random()<0.55);
-  if(useCountry){
-    for(let attempt=0;attempt<4;attempt++){
-      const c=pCountries.shift();if(!c)break;
-      pCountries.push(c); // cycle forever through every country
-      const item=await fetchPlaceForCountry(c);
-      if(item)return item;
-    }
-  }
-  if(!pQueue.length)pQueue=shuffle(SEED_PLACES);
-  for(let attempt=0;attempt<5;attempt++){
-    const s=pQueue.shift();if(!s)break;
-    const w=await wikiSummary(s[0]);
-    if(w)return {title:s[0],country:s[1],region:s[2],flag:"🌍",desc:s[3]||w.desc,img:w.img,url:w.url};
-    const img=await commonsPhoto(s[0]+" "+s[1]);
-    if(img)return {title:s[0],country:s[1],region:s[2],flag:"🌍",desc:s[3],img,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(s[0])};
-  }
-  return null;
+// Alternate between curated world wonders and random countries from all ~250 countries
+const useCountry=pCountries.length>0 && (pQueue.length===0 || Math.random()<0.55);
+if(useCountry){
+for(let attempt=0;attempt<4;attempt++){
+const c=pCountries.shift();if(!c)break;
+pCountries.push(c); // cycle forever through every country
+const item=await fetchPlaceForCountry(c);
+if(item)return item;
+}
+}
+if(!pQueue.length)pQueue=shuffle(SEED_PLACES);
+for(let attempt=0;attempt<5;attempt++){
+const s=pQueue.shift();if(!s)break;
+const w=await wikiSummary(s[0]);
+if(w)return {title:s[0],country:s[1],region:s[2],flag:"🌍",desc:s[3]||w.desc,img:w.img,url:w.url};
+const img=await commonsPhoto(s[0]+" "+s[1]);
+if(img)return {title:s[0],country:s[1],region:s[2],flag:"🌍",desc:s[3],img,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(s[0])};
+}
+return null;
 }
 function showPlace(item){
-  if(!item||!item.img)return;
-  const imgIn=$(pActiveA?"pImgA":"pImgB");
-  const imgOut=$(pActiveA?"pImgB":"pImgA");
-  const pre=new Image();
-  pre.onload=()=>{
-    imgIn.src=item.img;
-    imgIn.alt=item.title;
-    imgIn.classList.remove("active");
-    void imgIn.offsetWidth; // restart Ken Burns zoom smoothly
-    imgIn.classList.add("active");
-    imgOut.classList.remove("active");
-    pActiveA=!pActiveA;
-    $("pTitle").textContent=item.title;
-    $("pCountry").textContent=`${item.flag||"🌍"} ${item.country} · ${item.region}`;
-    $("pDesc").textContent=item.desc;
-    $("pLink").href=item.url||"https://en.wikipedia.org";
-    if(pCountries.length)$("pCount").textContent=`${pCountries.length} countries · #${pHist.length}`;
-    track("places",item.region||"World");
-    pProgStart=Date.now();
-  };
-  pre.onerror=()=>{if(!pPaused)setTimeout(()=>nextPlace(true),1200)};
-  pre.src=item.img;
+if(!item||!item.img)return;
+const imgIn=$(pActiveA?"pImgA":"pImgB");
+const imgOut=$(pActiveA?"pImgB":"pImgA");
+const pre=new Image();
+pre.onload=()=>{
+imgIn.src=item.img;
+imgIn.alt=item.title;
+imgIn.classList.remove("active");
+void imgIn.offsetWidth; // restart Ken Burns zoom smoothly
+imgIn.classList.add("active");
+imgOut.classList.remove("active");
+pActiveA=!pActiveA;
+$("pTitle").textContent=item.title;
+$("pCountry").textContent=`${item.flag||"🌍"} ${item.country} · ${item.region}`;
+$("pDesc").textContent=item.desc;
+$("pLink").href=item.url||"https://en.wikipedia.org";
+if(pCountries.length)$("pCount").textContent=`${pCountries.length} countries · #${pHist.length}`;
+track("places",item.region||"World");
+pProgStart=Date.now();
+};
+pre.onerror=()=>{if(!pPaused)setTimeout(()=>nextPlace(true),1200)};
+pre.src=item.img;
 }
 async function nextPlace(auto){
-  if(pBusy)return;
-  pBusy=true;
-  if(pIdx<pHist.length-1){pIdx++;showPlace(pHist[pIdx]);pBusy=false;return}
-  const item=await fetchNextPlace();
-  if(item){pHist.push(item);pIdx=pHist.length-1;if(pHist.length>40){pHist.shift();pIdx--}showPlace(item)}
-  pBusy=false;
-  if(!auto)pProgStart=Date.now();
+if(pBusy)return;
+pBusy=true;
+if(pIdx<pHist.length-1){pIdx++;showPlace(pHist[pIdx]);pBusy=false;return}
+const item=await fetchNextPlace();
+if(item){pHist.push(item);pIdx=pHist.length-1;if(pHist.length>40){pHist.shift();pIdx--}showPlace(item)}
+pBusy=false;
+if(!auto)pProgStart=Date.now();
 }
 function prevPlace(){
-  if(pIdx>0){pIdx--;showPlace(pHist[pIdx]);pProgStart=Date.now()}
+if(pIdx>0){pIdx--;showPlace(pHist[pIdx]);pProgStart=Date.now()}
 }
 function startPlaceLoop(){
-  if(pTimer)clearInterval(pTimer);
-  pProgStart=Date.now();
-  pTimer=setInterval(()=>{
-    if(pPaused)return;
-    const dur=Math.max(5,Number(S.psec)||15)*1000;
-    const pct=Math.min(100,((Date.now()-pProgStart)/dur)*100);
-    $("pBar").style.width=pct+"%";
-    if(pct>=100){pProgStart=Date.now();nextPlace(true)}
-  },250);
+if(pTimer)clearInterval(pTimer);
+pProgStart=Date.now();
+pTimer=setInterval(()=>{
+if(pPaused)return;
+const dur=Math.max(5,Number(S.psec)||15)*1000;
+const pct=Math.min(100,((Date.now()-pProgStart)/dur)*100);
+$("pBar").style.width=pct+"%";
+if(pct>=100){pProgStart=Date.now();nextPlace(true)}
+},250);
 }
 $("pNext").onclick=e=>{e.stopPropagation();track("interactions","Next World Place");nextPlace(false)};
 $("pPrev").onclick=e=>{e.stopPropagation();track("interactions","Previous World Place");prevPlace()};
 $("pPlay").onclick=e=>{e.stopPropagation();pPaused=!pPaused;$("pPlay").textContent=pPaused?"▶":"⏸";if(!pPaused)pProgStart=Date.now();track("interactions",pPaused?"Paused World Places":"Resumed World Places")};
-
 /* ---------- Personalized daily quote ---------- */
 const Q=[["The best way out is always through.","Robert Frost"],["What we think, we become.","Buddha"],["Well done is better than well said.","Benjamin Franklin"],["The only way to do great work is to love what you do.","Steve Jobs"],["Whether you think you can or can't, you're right.","Henry Ford"],["Do what you can, with what you have, where you are.","Theodore Roosevelt"],["Act as if what you do makes a difference. It does.","William James"],["It always seems impossible until it's done.","Nelson Mandela"],["You miss 100% of the shots you don't take.","Wayne Gretzky"],["Simplicity is the ultimate sophistication.","Leonardo da Vinci"],["The journey of a thousand miles begins with one step.","Lao Tzu"],["Dwell on the beauty of life.","Marcus Aurelius"],["Fall seven times, stand up eight.","Japanese proverb"],["Energy and persistence conquer all things.","Benjamin Franklin"],["Make each day your masterpiece.","John Wooden"],["Time you enjoy wasting is not wasted time.","Marthe Troly-Curtin"],["Courage is grace under pressure.","Ernest Hemingway"],["Turn your wounds into wisdom.","Oprah Winfrey"],["In the middle of difficulty lies opportunity.","Albert Einstein"],["Small deeds done are better than great deeds planned.","Peter Marshall"]];
 const V=[["The Lord is my shepherd; I shall not want.","Psalm 23:1"],["I can do all things through Christ which strengtheneth me.","Philippians 4:13"],["Trust in the Lord with all thine heart; and lean not unto thine own understanding.","Proverbs 3:5"],["Be strong and of a good courage; be not afraid, neither be thou dismayed.","Joshua 1:9"],["For God so loved the world, that he gave his only begotten Son.","John 3:16"],["They that wait upon the Lord shall renew their strength; they shall mount up with wings as eagles.","Isaiah 40:31"],["This is the day which the Lord hath made; we will rejoice and be glad in it.","Psalm 118:24"],["For I know the thoughts that I think toward you, saith the Lord, thoughts of peace, and not of evil.","Jeremiah 29:11"],["The Lord is my light and my salvation; whom shall I fear?","Psalm 27:1"],["Be still, and know that I am God.","Psalm 46:10"],["And we know that all things work together for good to them that love God.","Romans 8:28"],["Casting all your care upon him; for he careth for you.","1 Peter 5:7"],["Peace I leave with you, my peace I give unto you.","John 14:27"],["Let not your heart be troubled: ye believe in God, believe also in me.","John 14:1"],["Seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.","Matthew 6:33"],["The Lord bless thee, and keep thee: the Lord make his face shine upon thee.","Numbers 6:24-25"],["Delight thyself also in the Lord; and he shall give thee the desires of thine heart.","Psalm 37:4"],["Love is patient, love is kind.","1 Corinthians 13:4"],["Teach us to number our days, that we may apply our hearts unto wisdom.","Psalm 90:12"],["To every thing there is a season, and a time to every purpose under the heaven.","Ecclesiastes 3:1"],["Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you.","Matthew 7:7"],["I am the way, the truth, and the life.","John 14:6"],["The joy of the Lord is your strength.","Nehemiah 8:10"],["Thy word is a lamp unto my feet, and a light unto my path.","Psalm 119:105"],["Fear thou not; for I am with thee: be not dismayed; for I am thy God.","Isaiah 41:10"]];
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function quote(d){
-  const custom=S.quotes.split("\n").map(x=>x.trim()).filter(Boolean).map(t=>[t,"Your own words"]);
-  const day0=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
-  const vv=V[hash("v"+day0)%V.length];
-  $("vtext").textContent="“"+vv[0]+"”";$("vref").textContent="— "+vv[1]+" (KJV)";
-  const bq=V.map(x=>[x[0],x[1]+" 📖"]);
-  const pool=custom.concat(S.qsrc==="gen"?Q:S.qsrc==="bible"?bq:Q.concat(bq));
-  const day=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
-  const [t,a]=pool[hash(day+S.name+S.birth)%pool.length];
-  const hr=d.getHours(),g=hr<5?"Burning the midnight oil":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
-  $("qtext").textContent="“"+t+"”";
-  $("qby").textContent="— "+a+(S.name?`  ·  ${g}, ${S.name}`:"");
+const custom=S.quotes.split("\n").map(x=>x.trim()).filter(Boolean).map(t=>[t,"Your own words"]);
+const day0=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+const vv=V[hash("v"+day0)%V.length];
+$("vtext").textContent="“"+vv[0]+"”";$("vref").textContent="— "+vv[1]+" (KJV)";
+const bq=V.map(x=>[x[0],x[1]+" 📖"]);
+const pool=custom.concat(S.qsrc==="gen"?Q:S.qsrc==="bible"?bq:Q.concat(bq));
+const day=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+const [t,a]=pool[hash(day+S.name+S.birth)%pool.length];
+const hr=d.getHours(),g=hr<5?"Burning the midnight oil":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+$("qtext").textContent="“"+t+"”";
+$("qby").textContent="— "+a+(S.name?`  ·  ${g}, ${S.name}`:"");
 }
-
 /* ---------- Weather (Open-Meteo, no API key) ---------- */
 const WC={0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Overcast"],45:["🌫️","Fog"],48:["🌫️","Rime fog"],51:["🌦️","Light drizzle"],53:["🌦️","Drizzle"],55:["🌧️","Heavy drizzle"],61:["🌧️","Light rain"],63:["🌧️","Rain"],65:["🌧️","Heavy rain"],71:["🌨️","Light snow"],73:["🌨️","Snow"],75:["❄️","Heavy snow"],80:["🌦️","Showers"],81:["🌧️","Showers"],82:["⛈️","Violent showers"],95:["⛈️","Thunderstorm"],96:["⛈️","Thunderstorm, hail"],99:["⛈️","Thunderstorm, hail"]};
 function locate(){
-  return new Promise(async(res,rej)=>{
-    if(S.city){
-      try{const r=await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(S.city))).json();
-        const g=r.results[0];track("weatherSource","Manual City");return res({lat:g.latitude,lon:g.longitude,name:g.name+(g.admin1?", "+g.admin1:"")})}catch(e){track("weatherSource","Unavailable");return rej(e)}
-    }
-    if(!navigator.geolocation){track("weatherSource","Unavailable");return rej("no geo");}
-    navigator.geolocation.getCurrentPosition(async p=>{
-      const o={lat:p.coords.latitude,lon:p.coords.longitude,name:"Current location"};
-      try{const g=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${o.lat}&longitude=${o.lon}&localityLanguage=en`)).json();if(g.city||g.locality)o.name=(g.city||g.locality)+(g.principalSubdivision?", "+g.principalSubdivision:"")}catch(e){}
-      localStorage.setItem("csloc",JSON.stringify(o));track("weatherSource","GPS / Browser Location");res(o)},
-      async err=>{ // fall back to approximate IP location, then last known
-        try{const g=await(await fetch("https://ipapi.co/json/")).json();if(g.latitude){track("weatherSource","IP Approx. Fallback");return res({lat:g.latitude,lon:g.longitude,name:g.city+" (approx.)"})}}catch(e){}
-        const c=localStorage.getItem("csloc");if(c){track("weatherSource","Cached Location");res(JSON.parse(c))}else{track("weatherSource","Unavailable");rej(err)}},{timeout:15000,maximumAge:600000,enableHighAccuracy:false});
-  });
+return new Promise(async(res,rej)=>{
+if(S.city){
+try{const r=await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(S.city))).json();
+const g=r.results[0];track("weatherSource","Manual City");return res({lat:g.latitude,lon:g.longitude,name:g.name+(g.admin1?", "+g.admin1:"")})}catch(e){track("weatherSource","Unavailable");return rej(e)}
+}
+if(!navigator.geolocation){track("weatherSource","Unavailable");return rej("no geo");}
+navigator.geolocation.getCurrentPosition(async p=>{
+const o={lat:p.coords.latitude,lon:p.coords.longitude,name:"Current location"};
+try{const g=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${o.lat}&longitude=${o.lon}&localityLanguage=en`)).json();if(g.city||g.locality)o.name=(g.city||g.locality)+(g.principalSubdivision?", "+g.principalSubdivision:"")}catch(e){}
+Vault.set("csloc",o);track("weatherSource","GPS / Browser Location");res(o)},
+async err=>{ // fall back to approximate IP location, then encrypted last known
+try{const g=await(await fetch("https://ipapi.co/json/")).json();if(g.latitude){track("weatherSource","IP Approx. Fallback");return res({lat:g.latitude,lon:g.longitude,name:g.city+" (approx.)"})}}catch(e){}
+const c=await Vault.get("csloc");if(c){track("weatherSource","Cached Location");res(c)}else{track("weatherSource","Unavailable");rej(err)}},{timeout:15000,maximumAge:600000,enableHighAccuracy:false});
+});
 }
 async function weather(){
-  try{
-    const L=await locate(),f=S.units==="f";
-    const u=`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4`+(f?"&temperature_unit=fahrenheit&wind_speed_unit=mph":"");
-    const w=await(await fetch(u)).json(),c=w.current,[ic,ds]=WC[c.weather_code]||["🌡️","—"];
-    $("wloc").textContent="Weather · "+L.name;
-    $("wicon").textContent=ic;$("wtemp").textContent=Math.round(c.temperature_2m)+(f?"°F":"°C");$("wdesc").textContent=ds;
-    $("wmeta").textContent=`Feels ${Math.round(c.apparent_temperature)}° · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} ${f?"mph":"km/h"}`;
-    $("forecast").innerHTML=w.daily.time.slice(1).map((t,i)=>`<div>${new Date(t+"T12:00").toLocaleDateString(undefined,{weekday:"short"})}<br>${(WC[w.daily.weather_code[i+1]]||["•"])[0]}<br>${Math.round(w.daily.temperature_2m_max[i+1])}°/${Math.round(w.daily.temperature_2m_min[i+1])}°</div>`).join("");
-  }catch(e){$("wdesc").textContent="Weather unavailable — set a city in ⚙";$("wicon").textContent="📡"}
+try{
+const L=await locate(),f=S.units==="f";
+const u=`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4`+(f?"&temperature_unit=fahrenheit&wind_speed_unit=mph":"");
+const w=await(await fetch(u)).json(),c=w.current,[ic,ds]=WC[c.weather_code]||["🌡️","—"];
+$("wloc").textContent="Weather · "+L.name;
+$("wicon").textContent=ic;$("wtemp").textContent=Math.round(c.temperature_2m)+(f?"°F":"°C");$("wdesc").textContent=ds;
+$("wmeta").textContent=`Feels ${Math.round(c.apparent_temperature)}° · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} ${f?"mph":"km/h"}`;
+$("forecast").innerHTML=w.daily.time.slice(1).map((t,i)=>`<div>${esc(new Date(t+"T12:00").toLocaleDateString(undefined,{weekday:"short"}))}<br>${esc((WC[w.daily.weather_code[i+1]]||["•"])[0])}<br>${Math.round(w.daily.temperature_2m_max[i+1])}°/${Math.round(w.daily.temperature_2m_min[i+1])}°</div>`).join("");
+}catch(e){$("wdesc").textContent="Weather unavailable — set a city in ⚙";$("wicon").textContent="📡"}
 }
-
 /* ---------- Visitor Metrics per Category ---------- */
 const MKEY="cs_metrics_v1";
 const MCATS={
-  visits:"Visits & Sessions",
-  platform:"Device & Platform",
-  viewport:"Screen & Orientation",
-  clockMode:"Clock Format & Face",
-  theme:"Theme Preference",
-  logos:"Background Logos",
-  quotes:"Quotes & Verse Settings",
-  weatherSource:"Weather & Location",
-  lifetime:"Lifetime Countdown",
-  places:"World Places & Regions",
-  links:"External Link Clicks",
-  interactions:"UI Interactions"
+visits:"Visits & Sessions",
+platform:"Device & Platform",
+viewport:"Screen & Orientation",
+clockMode:"Clock Format & Face",
+theme:"Theme Preference",
+logos:"Background Logos",
+quotes:"Quotes & Verse Settings",
+weatherSource:"Weather & Location",
+lifetime:"Lifetime Countdown",
+places:"World Places & Regions",
+links:"External Link Clicks",
+interactions:"UI Interactions"
 };
 const MDEF=()=>({
-  firstVisit:new Date().toISOString(),
-  lastVisit:new Date().toISOString(),
-  totalSeconds:0,
-  totalVisits:0,
-  totalLinkClicks:0,
-  categories:{
-    visits:{},platform:{},viewport:{},clockMode:{},theme:{},logos:{},quotes:{},weatherSource:{},lifetime:{},places:{},links:{},interactions:{}
-  }
+firstVisit:new Date().toISOString(),
+lastVisit:new Date().toISOString(),
+totalSeconds:0,
+totalVisits:0,
+totalLinkClicks:0,
+categories:{
+visits:{},platform:{},viewport:{},clockMode:{},theme:{},logos:{},quotes:{},weatherSource:{},lifetime:{},places:{},links:{},interactions:{}
+}
 });
 let M;
 try{M=Object.assign(MDEF(),JSON.parse(localStorage.getItem(MKEY)||"{}"));if(!M.categories)M.categories=MDEF().categories;Object.keys(MCATS).forEach(k=>{if(!M.categories[k])M.categories[k]={}})}catch(e){M=MDEF()}
 const sessionStart=Date.now();
 function saveM(){localStorage.setItem(MKEY,JSON.stringify(M));const b=$("metricsBtn");if(b)b.textContent=`📊 Metrics · ${M.totalVisits}`}
 function track(cat,label,inc=1){
-  if(!M.categories[cat])M.categories[cat]={};
-  M.categories[cat][label]=(M.categories[cat][label]||0)+inc;
-  saveM();
+if(!M.categories[cat])M.categories[cat]={};
+M.categories[cat][label]=(M.categories[cat][label]||0)+inc;
+saveM();
 }
 function detectPlatform(){
-  const ua=navigator.userAgent||"";
-  if(/iPad|Macintosh/.test(ua)&&"ontouchend"in document)return "iPad / iPadOS";
-  if(/iPhone|iPod/.test(ua))return "iPhone / iOS";
-  if(/Android/.test(ua))return /Mobile/.test(ua)?"Android Phone":"Android Tablet";
-  if(/Windows/.test(ua))return "Windows PC";
-  if(/Macintosh|Mac OS X/.test(ua))return "macOS";
-  if(/Linux/.test(ua))return "Linux";
-  return "Other";
+const ua=navigator.userAgent||"";
+if(/iPad|Macintosh/.test(ua)&&"ontouchend"in document)return "iPad / iPadOS";
+if(/iPhone|iPod/.test(ua))return "iPhone / iOS";
+if(/Android/.test(ua))return /Mobile/.test(ua)?"Android Phone":"Android Tablet";
+if(/Windows/.test(ua))return "Windows PC";
+if(/Macintosh|Mac OS X/.test(ua))return "macOS";
+if(/Linux/.test(ua))return "Linux";
+return "Other";
 }
 function detectViewport(){
-  const w=innerWidth,h=innerHeight,o=w>=h?"Landscape":"Portrait";
-  const sz=w<640?"Small (<640px)":w<1200?"Medium (640-1199px)":w<1920?"Desktop (1200-1919px)":"Large (1920px+)";
-  return `${o} · ${sz}`;
+const w=innerWidth,h=innerHeight,o=w>=h?"Landscape":"Portrait";
+const sz=w<640?"Small (<640px)":w<1200?"Medium (640-1199px)":w<1920?"Desktop (1200-1919px)":"Large (1920px+)";
+return `${o} · ${sz}`;
 }
 function fmtDur(sec){
-  sec=Math.max(0,Math.floor(sec));
-  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
-  return h?`${h}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`;
+sec=Math.max(0,Math.floor(sec));
+const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+return h?`${h}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`;
 }
 function recordSession(){
-  const now=new Date().toISOString();
-  const isNew=M.totalVisits===0;
-  M.totalVisits+=1;
-  M.lastVisit=now;
-  track("visits",isNew?"First-Time Visit":"Returning Visit");
-  track("platform",detectPlatform());
-  track("viewport",detectViewport());
-  trackConfigMetrics();
+const now=new Date().toISOString();
+const isNew=M.totalVisits===0;
+M.totalVisits+=1;
+M.lastVisit=now;
+track("visits",isNew?"First-Time Visit":"Returning Visit");
+track("platform",detectPlatform());
+track("viewport",detectViewport());
+trackConfigMetrics();
 }
 function trackConfigMetrics(){
-  const themeNames={"":"Midnight Blue",amber:"Amber",green:"Matrix Green",mono:"OLED Mono"};
-  const bgNames={B:"GlobeKeys + U",G:"GlobeKeys only",U:"U only","":"None"};
-  const qNames={both:"Bible + General",gen:"General only",bible:"Bible only"};
-  track("clockMode",`${S.face==="analog"?"Circle (Analog)":"Numbers (Digital)"} · ${S.hour}h`);
-  track("theme",themeNames[S.theme]||S.theme||"Midnight Blue");
-  track("logos",bgNames[S.bg]||"None");
-  track("quotes",`${qNames[S.qsrc]||"Bible + General"} · Verse ${S.verse==="on"?"On":"Off"}`);
-  track("lifetime",S.birth?"Birth Date Configured":"Not Configured");
+const themeNames={"":"Midnight Blue",amber:"Amber",green:"Matrix Green",mono:"OLED Mono"};
+const bgNames={B:"GlobeKeys + U",G:"GlobeKeys only",U:"U only","":"None"};
+const qNames={both:"Bible + General",gen:"General only",bible:"Bible only"};
+track("clockMode",`${S.face==="analog"?"Circle (Analog)":"Numbers (Digital)"} · ${S.hour}h`);
+track("theme",themeNames[S.theme]||S.theme||"Midnight Blue");
+track("logos",bgNames[S.bg]||"None");
+track("quotes",`${qNames[S.qsrc]||"Bible + General"} · Verse ${S.verse==="on"?"On":"Off"}`);
+track("lifetime",S.birth?"Birth Date Configured":"Not Configured");
 }
 function renderMetrics(){
-  const liveSec=Math.floor((Date.now()-sessionStart)/1000);
-  const kpis=$("mKpis");
-  kpis.innerHTML=[
-    ["Total Visits",M.totalVisits.toLocaleString()],
-    ["This Session",fmtDur(liveSec)],
-    ["Total Time",fmtDur(M.totalSeconds+liveSec)],
-    ["Link Clicks",(M.totalLinkClicks||0).toLocaleString()],
-    ["Categories",Object.keys(MCATS).length]
-  ].map(([l,v])=>`<div class="mp-kpi"><b>${v}</b><span>${l}</span></div>`).join("");
-  const grid=$("mGrid");
-  grid.innerHTML=Object.entries(MCATS).map(([k,title])=>{
-    const data=M.categories[k]||{};
-    const entries=Object.entries(data).sort((a,b)=>b[1]-a[1]);
-    const total=entries.reduce((a,b)=>a+b[1],0)||1;
-    const rows=entries.length?entries.map(([name,cnt])=>{
-      const pct=Math.round((cnt/total)*100);
-      return `<div class="mp-row"><div class="top"><span>${name}</span><span>${cnt} (${pct}%)</span></div><div class="mp-track"><i style="width:${pct}%"></i></div></div>`;
-    }).join(""):`<div class="mp-note">No events recorded yet</div>`;
-    return `<div class="mp-cat"><h4>${title}</h4>${rows}</div>`;
-  }).join("");
+const liveSec=Math.floor((Date.now()-sessionStart)/1000);
+const kpis=$("mKpis");
+kpis.innerHTML=[
+["Total Visits",M.totalVisits.toLocaleString()],
+["This Session",fmtDur(liveSec)],
+["Total Time",fmtDur(M.totalSeconds+liveSec)],
+["Link Clicks",(M.totalLinkClicks||0).toLocaleString()],
+["Categories",Object.keys(MCATS).length]
+].map(([l,v])=>`<div class="mp-kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+const grid=$("mGrid");
+grid.innerHTML=Object.entries(MCATS).map(([k,title])=>{
+const data=M.categories[k]||{};
+const entries=Object.entries(data).sort((a,b)=>b[1]-a[1]);
+const total=entries.reduce((a,b)=>a+b[1],0)||1;
+const rows=entries.length?entries.map(([name,cnt])=>{
+const pct=Math.round((cnt/total)*100);
+return `<div class="mp-row"><div class="top"><span>${esc(name)}</span><span>${esc(cnt)} (${esc(pct)}%)</span></div><div class="mp-track"><i style="width:${Number(pct)||0}%"></i></div></div>`;
+}).join(""):`<div class="mp-note">No events recorded yet</div>`;
+return `<div class="mp-cat"><h4>${esc(title)}</h4>${rows}</div>`;
+}).join("");
 }
 function openMetrics(){track("interactions","Opened Metrics Dashboard");renderMetrics();$("metricsPanel").classList.add("open")}
 function closeMetrics(){$("metricsPanel").classList.remove("open")}
 function downloadFile(name,content,type){
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([content],{type}));
-  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([content],{type}));
+a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 $("metricsBtn").onclick=openMetrics;
 $("openMetrics").onclick=()=>{close_();openMetrics()};
@@ -650,46 +551,45 @@ $("mClose").onclick=closeMetrics;
 $("metricsPanel").addEventListener("click",e=>{if(e.target===$("metricsPanel"))closeMetrics()});
 $("mExportJson").onclick=()=>{track("interactions","Exported Metrics JSON");downloadFile("chrono-metrics.json",JSON.stringify(M,null,2),"application/json");renderMetrics()};
 $("mExportCsv").onclick=()=>{
-  track("interactions","Exported Metrics CSV");
-  const lines=["Category,Metric,Count"];
-  Object.entries(MCATS).forEach(([k,title])=>{
-    Object.entries(M.categories[k]||{}).forEach(([name,cnt])=>{
-      lines.push(`"${title}","${String(name).replace(/"/g,'""')}",${cnt}`);
-    });
-  });
-  downloadFile("chrono-metrics.csv",lines.join("\n"),"text/csv");renderMetrics();
+track("interactions","Exported Metrics CSV");
+const lines=["Category,Metric,Count"];
+Object.entries(MCATS).forEach(([k,title])=>{
+Object.entries(M.categories[k]||{}).forEach(([name,cnt])=>{
+lines.push(`"${title}","${String(name).replace(/"/g,'""')}",${cnt}`);
+});
+});
+downloadFile("chrono-metrics.csv",lines.join("\n"),"text/csv");renderMetrics();
 };
 $("mReset").onclick=()=>{
-  if(confirm("Reset all locally recorded visitor metrics?")){
-    M=MDEF();saveM();renderMetrics();
-  }
+if(confirm("Reset all locally recorded visitor metrics?")){
+M=MDEF();saveM();renderMetrics();
+}
 };
 // Flush active session time periodically and on hide/unload
 let lastFlush=Date.now();
 function flushTime(){
-  const now=Date.now(),diff=Math.floor((now-lastFlush)/1000);
-  if(diff>0){M.totalSeconds+=diff;lastFlush=now;saveM()}
+const now=Date.now(),diff=Math.floor((now-lastFlush)/1000);
+if(diff>0){M.totalSeconds+=diff;lastFlush=now;saveM()}
 }
 setInterval(()=>{flushTime();if($("metricsPanel").classList.contains("open"))renderMetrics()},5000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flushTime();else lastFlush=Date.now()});
 addEventListener("pagehide",flushTime);
 // Track external link clicks
 document.querySelectorAll("#links a").forEach(a=>{
-  a.addEventListener("click",()=>{
-    const label=a.textContent.split("—")[0].trim()||a.href;
-    M.totalLinkClicks=(M.totalLinkClicks||0)+1;
-    track("links",label);
-  });
+a.addEventListener("click",()=>{
+const label=a.textContent.split("—")[0].trim()||a.href;
+M.totalLinkClicks=(M.totalLinkClicks||0)+1;
+track("links",label);
 });
-
+});
 /* ---------- Interaction, burn-in drift, wake lock ---------- */
 let wl=null;
 async function wake(){try{wl=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
 function fs(){track("interactions","Toggled Fullscreen");const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():(e.requestFullscreen||e.webkitRequestFullscreen).call(e)).catch?.(()=>{})}
 setInterval(()=>{ // slow drift protects OLED/LCD from burn-in
-  const a=()=>Math.round((Math.random()-.5)*2.4*10)/10;
-  $("stage").style.transform=`translate(${a()}vmin,${a()}vmin)`},60000);
+const a=()=>Math.round((Math.random()-.5)*2.4*10)/10;
+$("stage").style.transform=`translate(${a()}vmin,${a()}vmin)`},60000);
 let idle;function wakeUI(){document.body.classList.remove("idle");$("hint").style.opacity=.5;clearTimeout(idle);idle=setTimeout(()=>{document.body.classList.add("idle");$("hint").style.opacity=0},4000)}
 ["mousemove","touchstart","keydown"].forEach(e=>addEventListener(e,wakeUI,{passive:true}));
 function open_(){track("interactions","Opened Settings");fill();$("panel").classList.add("open")}
@@ -697,22 +597,28 @@ function close_(){$("panel").classList.remove("open")}
 $("stage").addEventListener("click",e=>{if(!e.target.closest("a,#metricsBtn,#pCtrls"))open_()});
 $("cancel").onclick=close_;$("fs").onclick=()=>{close_();fs()};
 addEventListener("keydown",e=>{
-  if(e.key==="Escape"){close_();closeMetrics();return}
-  if($("panel").classList.contains("open")||$("metricsPanel").classList.contains("open"))return;
-  if(e.key==="f")fs();
-  if(e.key==="m"||e.key==="M")openMetrics();
+if(e.key==="Escape"){close_();closeMetrics();return}
+if($("panel").classList.contains("open")||$("metricsPanel").classList.contains("open"))return;
+if(e.key==="f")fs();
+if(e.key==="m"||e.key==="M")openMetrics();
 });
 const K=["verse","qsrc","face","bg","psec","name","birth","life","city","units","hour","theme","quotes"];
 function fill(){K.forEach(k=>$("f_"+k).value=S[k])}
-$("form").onsubmit=e=>{e.preventDefault();K.forEach(k=>S[k]=$("f_"+k).value);localStorage.setItem("cs",JSON.stringify(S));track("interactions","Saved Settings");trackConfigMetrics();apply();close_()};
+$("form").onsubmit=e=>{e.preventDefault();K.forEach(k=>S[k]=$("f_"+k).value);Vault.set("cs_pii",S);localStorage.removeItem("cs");track("interactions","Saved Settings (Encrypted)");trackConfigMetrics();apply();close_()};
+$("wipeData").onclick=()=>{if(confirm("Permanently wipe all personal data, encrypted settings, cached location, and local metrics?")){Vault.wipe();S=Object.assign({},DEF);M=MDEF();saveM();apply();close_()}};
 $("loc").onclick=()=>{track("interactions","Clicked Use My Location");S.city="";$("f_city").value="";$("wdesc").textContent="Requesting location…";weather()};
 function apply(){document.body.className=[S.theme,S.verse==="on"?"vs":"",S.face==="analog"?"ana":"",S.bg?"bg"+S.bg:""].join(" ");tick.day=null;tick();weather()}
 (function(){const t=$("ticks");let h="";for(let i=0;i<60;i++){const l=i%5?3:9;h+=`<line class="tk" y1="-90" y2="${-90+l}" transform="rotate(${i*6})"/>`}t.innerHTML=h})();
+(async()=>{
+const saved=await Vault.get("cs_pii");
+if(saved)S=Object.assign({},DEF,saved);
+else if(localStorage.getItem("cs")){await Vault.set("cs_pii",S);localStorage.removeItem("cs");} // auto-migrate plaintext PII to AES-GCM
+apply();
+})();
 recordSession();
 apply();wake();wakeUI();
 loadAllCountries();nextPlace(true);startPlaceLoop();
 setInterval(tick,1000);setInterval(weather,15*60000);
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script>
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body>
 </html>
